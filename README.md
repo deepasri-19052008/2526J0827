@@ -183,7 +183,11 @@ their position in the deck.
 Explorer also provides a multiple-choice quiz based on the current matching
 words. Each question offers four meaning choices, validates the selected answer,
 and immediately highlights the correct choice with feedback. Learners can move
-through the questions, see their final score, and restart the quiz.
+through the questions, then open a dedicated results screen showing the total
+score, score percentage, correct-answer count, incorrect-answer count, and an
+item-by-item answer review. The results also list missed words and provide
+score-based improvement suggestions. Learners can restart the quiz from the
+results screen.
 
 ## Fill-in-the-blank activity
 

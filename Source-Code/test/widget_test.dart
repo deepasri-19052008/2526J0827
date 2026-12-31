@@ -429,7 +429,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Quiz complete'), findsOneWidget);
     expect(find.text('You got 0 out of 1 correct.'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('quiz-restart')));
+    expect(
+      find.byKey(const ValueKey('quiz-results-screen')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('quiz-correct-total')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('quiz-incorrect-total')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('quiz-score-percentage')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('quiz-improvement-suggestion')),
+      findsOneWidget,
+    );
+    await tester.drag(
+      find.byKey(const ValueKey('quiz-results-screen')),
+      const Offset(0, -500),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('quiz-result-review-0')),
+      findsOneWidget,
+    );
+    final restartQuiz = find.byKey(const ValueKey('quiz-restart'));
+    await tester.ensureVisible(restartQuiz);
+    await tester.tap(restartQuiz);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('quiz-option-0')));
     await tester.pumpAndSettle();

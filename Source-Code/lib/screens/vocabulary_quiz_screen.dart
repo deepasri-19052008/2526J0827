@@ -20,6 +20,7 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen> {
   int _questionIndex = 0;
   int _score = 0;
   String? _selectedAnswer;
+  final List<VocabularyQuizResult> _results = [];
 
   VocabularyWord get _question => widget.questions[_questionIndex];
 
@@ -36,7 +37,16 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen> {
     if (_selectedAnswer != null) return;
     setState(() {
       _selectedAnswer = option.word;
-      if (option.word == _question.word) _score++;
+      final isCorrect = option.word == _question.word;
+      if (isCorrect) _score++;
+      _results.add(
+        VocabularyQuizResult(
+          word: _question.word,
+          selectedAnswer: option.word,
+          correctAnswer: _question.word,
+          correct: isCorrect,
+        ),
+      );
     });
   }
 
@@ -52,6 +62,7 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen> {
       _questionIndex = 0;
       _score = 0;
       _selectedAnswer = null;
+      _results.clear();
     });
   }
 
@@ -78,6 +89,7 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen> {
                 ? _QuizComplete(
                     score: _score,
                     total: widget.questions.length,
+                    results: _results,
                     onRestart: _restartQuiz,
                   )
                 : _buildQuestion(context, colors),
@@ -215,44 +227,224 @@ class _QuizOption extends StatelessWidget {
   }
 }
 
+class VocabularyQuizResult {
+  const VocabularyQuizResult({
+    required this.word,
+    required this.selectedAnswer,
+    required this.correctAnswer,
+    required this.correct,
+  });
+
+  final String word;
+  final String selectedAnswer;
+  final String correctAnswer;
+  final bool correct;
+}
+
 class _QuizComplete extends StatelessWidget {
   const _QuizComplete({
     required this.score,
     required this.total,
+    required this.results,
     required this.onRestart,
   });
 
   final int score;
   final int total;
+  final List<VocabularyQuizResult> results;
   final VoidCallback onRestart;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final colors = Theme.of(context).colorScheme;
+    final incorrect =
+        results.where((result) => !result.correct).toList();
+    final percentage = total == 0 ? 0 : (score * 100 / total).round();
+    final suggestion = percentage == 100
+        ? 'Excellent work. Review the words once more and try a higher difficulty level.'
+        : percentage >= 70
+        ? 'Good progress. Review the missed words, then retake the quiz to reinforce them.'
+        : 'Review the word meanings and examples, practice with flashcards, then try again.';
+
+    return ListView(
+      key: const ValueKey('quiz-results-screen'),
       padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.emoji_events_rounded, size: 56),
-          const SizedBox(height: 16),
-          Text(
-            'Quiz complete',
-            style: Theme.of(context).textTheme.headlineMedium,
+      children: [
+        const Center(
+          child: Icon(
+            Icons.emoji_events_rounded,
+            size: 56,
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'Quiz complete',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'You got $score out of $total correct.',
+          key: const ValueKey('quiz-results'),
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 20),
+        Wrap(
+          key: const ValueKey('quiz-results-summary'),
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _ResultStat(
+              key: const ValueKey('quiz-correct-total'),
+              label: 'Correct',
+              value: '$score',
+              color: colors.primaryContainer,
+              foreground: colors.onPrimaryContainer,
+            ),
+            _ResultStat(
+              key: const ValueKey('quiz-incorrect-total'),
+              label: 'Incorrect',
+              value: '${total - score}',
+              color: colors.errorContainer,
+              foreground: colors.onErrorContainer,
+            ),
+            _ResultStat(
+              key: const ValueKey('quiz-score-percentage'),
+              label: 'Score',
+              value: '$percentage%',
+              color: colors.secondaryContainer,
+              foreground: colors.onSecondaryContainer,
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Card(
+          key: const ValueKey('quiz-improvement-suggestion'),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Improvement suggestion',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(suggestion),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          key: const ValueKey('quiz-restart'),
+          onPressed: onRestart,
+          icon: const Icon(Icons.replay_rounded),
+          label: const Text('Try again'),
+        ),
+        const SizedBox(height: 20),
+        Text(
+          'Answer review',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 10),
+        for (var index = 0; index < results.length; index++) ...[
+          Card(
+            key: ValueKey('quiz-result-review-$index'),
+            child: ListTile(
+              leading: Icon(
+                results[index].correct
+                    ? Icons.check_circle_rounded
+                    : Icons.cancel_rounded,
+                color: results[index].correct
+                    ? colors.primary
+                    : colors.error,
+              ),
+              title: Text(results[index].word),
+              subtitle: Text(
+                results[index].correct
+                    ? 'Correct'
+                    : 'Your answer: ${results[index].selectedAnswer}\n'
+                        'Correct answer: ${results[index].correctAnswer}',
+              ),
+            ),
           ),
           const SizedBox(height: 8),
+        ],
+        if (incorrect.isNotEmpty) ...[
+          const SizedBox(height: 12),
           Text(
-            'You got $score out of $total correct.',
-            key: const ValueKey('quiz-results'),
-            style: Theme.of(context).textTheme.titleLarge,
+            'Words to review:',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            key: const ValueKey('quiz-restart'),
-            onPressed: onRestart,
-            icon: const Icon(Icons.replay_rounded),
-            label: const Text('Try again'),
+          const SizedBox(height: 8),
+          Wrap(
+            key: const ValueKey('quiz-words-to-review'),
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final result in incorrect)
+                Chip(
+                  label: Text(result.word),
+                ),
+            ],
           ),
         ],
+      ],
+    );
+  }
+}
+
+class _ResultStat extends StatelessWidget {
+  const _ResultStat({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.foreground,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 112,
+      child: Card(
+        color: color,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: foreground,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
