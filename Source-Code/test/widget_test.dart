@@ -302,16 +302,12 @@ void main() {
     await tester.ensureVisible(createAccount);
     await tester.tap(createAccount);
     await tester.pumpAndSettle();
+    debugPrint('DIAG prefs: ${(await SharedPreferences.getInstance()).getKeys()}');
     debugPrint('DIAG exceptions: ${tester.takeException()}');
     debugPrint('DIAG snackbars: ${find.byType(SnackBar).evaluate().length}');
     for (final element in find.byType(Text).evaluate()) {
       final text = (element.widget as Text).data ?? '';
-      if (text.contains('account') ||
-          text.contains('Alex') ||
-          text.contains('valid') ||
-          text.contains('Create')) {
-        debugPrint('DIAG text: $text');
-      }
+      debugPrint('DIAG text: $text');
     }
     expect(
       find.descendant(

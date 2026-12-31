@@ -65,6 +65,7 @@ class _AuthGateState extends State<AuthGate> {
   void _listenForAuthChanges() {
     _subscription = widget.authRepository.authStateChanges.listen(
       (user) {
+        print('DIAG gate received user=${user?.email}');
         if (!mounted) return;
         setState(() {
           _user = user;
