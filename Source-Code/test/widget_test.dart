@@ -70,7 +70,20 @@ void main() {
       expect(find.text('Creative Writing'), findsOneWidget);
       expect(find.text('Everyday English'), findsNothing);
 
-      final signOut = find.byTooltip('Sign out');
+      await tester.tap(find.byKey(const ValueKey('nav-explorer')));
+      await tester.pumpAndSettle();
+      expect(find.text('Browse vocabulary collections'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('nav-saved')));
+      await tester.pumpAndSettle();
+      expect(find.text('serendipity'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('nav-profile')));
+      await tester.pumpAndSettle();
+      expect(find.text('Profile'), findsWidgets);
+      expect(find.text('sam@example.com'), findsOneWidget);
+
+      final signOut = find.text('Sign out');
       await tester.ensureVisible(signOut);
       await tester.tap(signOut);
       await tester.pumpAndSettle();

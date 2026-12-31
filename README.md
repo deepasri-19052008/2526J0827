@@ -139,3 +139,17 @@ daily-goal progress; learning the featured word updates these counts for the
 current app session. Category data and progress are currently demo content and
 are not persisted between sessions. The dashboard is implemented in
 `Source-Code/lib/screens/home_screen.dart`.
+
+## Bottom navigation
+
+Signed-in users navigate through four persistent sections:
+
+| Section | Purpose |
+|---|---|
+| **Home** | Daily word, learning progress, and category overview |
+| **Explorer** | Searchable vocabulary category browser |
+| **Saved** | Saved/learned words; updates when the daily word is marked learned |
+| **Profile** | User details, learning streak, and sign-out action |
+
+The navigation is implemented with an `IndexedStack` and Material 3
+`NavigationBar` in `Source-Code/lib/screens/home_screen.dart`.
