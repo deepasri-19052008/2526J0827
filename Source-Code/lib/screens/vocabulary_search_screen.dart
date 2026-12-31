@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'word_details_screen.dart';
 import 'vocabulary_flashcards_screen.dart';
 import 'vocabulary_quiz_screen.dart';
+import 'vocabulary_fill_blanks_screen.dart';
 
 class VocabularySearchScreen extends StatefulWidget {
   const VocabularySearchScreen({
@@ -298,6 +299,23 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                         );
                       },
                 icon: const Icon(Icons.style_rounded),
+              ),
+              IconButton(
+                key: const ValueKey('open-vocabulary-fill-blanks'),
+                tooltip: 'Complete fill-in-the-blank sentences',
+                onPressed: matches.isEmpty
+                    ? null
+                    : () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => VocabularyFillBlanksScreen(
+                              words: matches,
+                              answerPool: _vocabulary,
+                            ),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.edit_note_rounded),
               ),
             ],
           ),

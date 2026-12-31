@@ -180,6 +180,15 @@ words. Each question offers four meaning choices, validates the selected answer,
 and immediately highlights the correct choice with feedback. Learners can move
 through the questions, see their final score, and restart the quiz.
 
+## Fill-in-the-blank activity
+
+Explorer includes a fill-in-the-blank vocabulary activity based on the current
+search and topic/level filters. Each prompt removes a vocabulary word from an
+everyday example sentence and asks the learner to complete it using a suitable
+word from the displayed word bank. Answers are checked individually with
+immediate correct or incorrect feedback, while progress and score update as the
+learner completes the activity.
+
 ## Word details
 
 Selecting a matching vocabulary word opens a dedicated details screen. It

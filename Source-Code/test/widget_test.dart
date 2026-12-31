@@ -274,6 +274,50 @@ void main() {
     );
   });
 
+  testWidgets('fill-in-the-blank activity validates vocabulary answers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: VocabularySearchScreen())),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('vocabulary-search-field')),
+      'serendipity',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-vocabulary-fill-blanks')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('vocabulary-fill-blanks-screen')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('fill-blanks-word-bank')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('fill-blank-sentence-1')),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('fill-blank-input-1')),
+      'serendipity',
+    );
+    await tester.tap(find.byKey(const ValueKey('fill-blank-check-1')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('fill-blank-feedback-1')),
+      findsOneWidget,
+    );
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('fill-blanks-restart')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('quiz validates answers and shows immediate feedback', (
     tester,
   ) async {
