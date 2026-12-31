@@ -10,6 +10,7 @@ class VocabularyWord {
     required this.pronunciation,
     required this.partOfSpeech,
     required this.meaning,
+    required this.easyExplanation,
     required this.example,
     required this.synonyms,
     required this.antonyms,
@@ -21,6 +22,7 @@ class VocabularyWord {
   final String pronunciation;
   final String partOfSpeech;
   final String meaning;
+  final String easyExplanation;
   final String example;
   final List<String> synonyms;
   final List<String> antonyms;
@@ -202,6 +204,15 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
               child: Text(
                 widget.word.meaning,
                 key: const ValueKey('word-details-meaning'),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            _DetailsSection(
+              title: 'Easy explanation',
+              icon: Icons.lightbulb_outline_rounded,
+              child: Text(
+                widget.word.easyExplanation,
+                key: const ValueKey('word-details-easy-explanation'),
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
             ),

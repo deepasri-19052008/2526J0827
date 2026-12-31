@@ -131,9 +131,18 @@ void main() {
         findsOneWidget,
       );
       expect(
+        find.byKey(const ValueKey('word-details-easy-explanation')),
+        findsOneWidget,
+      );
+      expect(
         find.byKey(const ValueKey('word-details-example')),
         findsOneWidget,
       );
+      await tester.drag(
+        find.byKey(const ValueKey('word-details-screen')),
+        const Offset(0, -240),
+      );
+      await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('word-details-synonyms')),
         findsOneWidget,
