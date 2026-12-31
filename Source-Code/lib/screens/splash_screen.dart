@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'home_screen.dart';
+import 'onboarding_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
 
@@ -41,7 +41,7 @@ class _SplashScreenState extends State<SplashScreen>
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 450),
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const WordivaHomeScreen(),
+            const OnboardingScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(opacity: animation, child: child),
       ),

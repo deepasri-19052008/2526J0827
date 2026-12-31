@@ -10,7 +10,7 @@ Source-Code/
 │   └── images/       # Images and other app assets
 ├── lib/
 │   ├── models/       # App data models
-│   ├── screens/      # App screens, including the animated splash screen
+│   ├── screens/      # App screens, splash screen, and feature onboarding
 │   ├── services/     # Data and platform services
 │   ├── widgets/      # Reusable UI components, including the Wordiva logo
 │   ├── theme/        # Shared colors, spacing, radii, and Material themes
@@ -69,6 +69,15 @@ palette, card treatment, and button hierarchy.
 
 On launch, Wordiva displays a custom vector logo and wordmark on a deep teal
 gradient. A softly pulsing logo and indeterminate progress bar provide a brief
-loading animation, followed by a fade into the welcome screen. The reusable
+loading animation, followed by a fade into the feature onboarding. The reusable
 logo lives in `Source-Code/lib/widgets/wordiva_logo.dart`; the splash screen
 and its transition are in `Source-Code/lib/screens/splash_screen.dart`.
+
+## Feature onboarding
+
+After the splash screen, a swipeable three-page introduction highlights
+rainwater collection estimates, storage planning, and harvesting guidance with
+custom vector illustrations. Page indicators, back/continue controls, a skip
+action, and a final button make the flow easy to navigate. Completing or
+skipping onboarding opens the welcome screen. The flow is implemented in
+`Source-Code/lib/screens/onboarding_screen.dart`.
