@@ -11,9 +11,30 @@ import 'theme/app_theme.dart';
 import 'widgets/wordiva_logo.dart';
 
 class AuthGate extends StatefulWidget {
-  const AuthGate({super.key, required this.authRepository});
+  const AuthGate({
+    super.key,
+    required this.authRepository,
+    required this.themeMode,
+    required this.notificationsEnabled,
+    required this.soundEnabled,
+    required this.soundVolume,
+    required this.settingsError,
+    required this.onThemeModeChanged,
+    required this.onNotificationsChanged,
+    required this.onSoundChanged,
+    required this.onSoundVolumeChanged,
+  });
 
   final AuthRepository authRepository;
+  final ThemeMode themeMode;
+  final bool notificationsEnabled;
+  final bool soundEnabled;
+  final double soundVolume;
+  final String? settingsError;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+  final ValueChanged<bool> onNotificationsChanged;
+  final ValueChanged<bool> onSoundChanged;
+  final ValueChanged<double> onSoundVolumeChanged;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -102,6 +123,15 @@ class _AuthGateState extends State<AuthGate> {
       return WordivaHomeScreen(
         authRepository: widget.authRepository,
         user: user,
+        themeMode: widget.themeMode,
+        notificationsEnabled: widget.notificationsEnabled,
+        soundEnabled: widget.soundEnabled,
+        soundVolume: widget.soundVolume,
+        settingsError: widget.settingsError,
+        onThemeModeChanged: widget.onThemeModeChanged,
+        onNotificationsChanged: widget.onNotificationsChanged,
+        onSoundChanged: widget.onSoundChanged,
+        onSoundVolumeChanged: widget.onSoundVolumeChanged,
       );
     }
 

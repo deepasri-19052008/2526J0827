@@ -2,3 +2,12 @@ prompt_30[RSHIFT];_bui;[BACKSPACE]ld_a_user_pri[BACKSPACE]ofile_screen_displayin
 //commit
 build_user_profilegit_commit_-m_[RSHIFT]'build_user_profile
 git_add_.
+[UP][UP][UP]
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]build_ue[BACKSPACE]ser_profile
+git_push_origin_main
+prompt_31[RSHIFT];_create_a_settings_screen_with_dark_mode,light_mode_,_notification_preferences_and_sounf[BACKSPACE]d_controls
+_update_readme.g[BACKSPACE]md
+.
+git_add_.___git_commit-m[BACKSPACE][BACKSPACE]__-m[RSHIFT]'add_aplication_ss[BACKSPACE]ettings[RSHIFT]'______git_push_origin_main[LCONTROL]
+
+[Window: 2026-12-31__14-08-28.log - 2526J0827 - Visual Studio Code - at 2026-12-31T18:25:27] 

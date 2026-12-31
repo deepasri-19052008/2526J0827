@@ -11,16 +11,35 @@ import 'word_details_screen.dart';
 import 'history_screen.dart';
 import 'daily_challenge_screen.dart';
 import 'streak_achievements_screen.dart';
+import 'settings_screen.dart';
 
 class WordivaHomeScreen extends StatefulWidget {
   const WordivaHomeScreen({
     super.key,
     required this.authRepository,
     required this.user,
+    required this.themeMode,
+    required this.notificationsEnabled,
+    required this.soundEnabled,
+    required this.soundVolume,
+    required this.settingsError,
+    required this.onThemeModeChanged,
+    required this.onNotificationsChanged,
+    required this.onSoundChanged,
+    required this.onSoundVolumeChanged,
   });
 
   final AuthRepository authRepository;
   final AuthUser user;
+  final ThemeMode themeMode;
+  final bool notificationsEnabled;
+  final bool soundEnabled;
+  final double soundVolume;
+  final String? settingsError;
+  final ValueChanged<ThemeMode> onThemeModeChanged;
+  final ValueChanged<bool> onNotificationsChanged;
+  final ValueChanged<bool> onSoundChanged;
+  final ValueChanged<double> onSoundVolumeChanged;
 
   @override
   State<WordivaHomeScreen> createState() => _WordivaHomeScreenState();
@@ -638,6 +657,8 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
       bookmarkedWords: _bookmarkedWords.keys.toSet(),
       onBookmarkToggle: _toggleBookmark,
       onQuizComplete: _recordQuizCompletion,
+      soundEnabled: widget.soundEnabled,
+      soundVolume: widget.soundVolume,
     );
   }
 
@@ -747,6 +768,8 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                         word: word,
                         isBookmarked: true,
                         onBookmarkToggle: _toggleBookmark,
+                        soundEnabled: widget.soundEnabled,
+                        soundVolume: widget.soundVolume,
                       ),
                     ),
                   );
@@ -961,6 +984,8 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                       learnedWords: _studiedWords.toList(),
                       savedWords: _bookmarkedWords.values.toList(),
                       completedActivities: _completedActivities,
+                      soundEnabled: widget.soundEnabled,
+                      soundVolume: widget.soundVolume,
                     ),
                   ),
                 );
@@ -978,6 +1003,34 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
               ),
               trailing: const Icon(Icons.arrow_forward_rounded),
               onTap: _openStreakAchievements,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            child: ListTile(
+              key: const ValueKey('open-settings'),
+              leading: const Icon(Icons.settings_rounded),
+              title: const Text('Settings'),
+              subtitle: const Text('Theme, notifications, and sound'),
+              trailing: const Icon(Icons.arrow_forward_rounded),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SettingsScreen(
+                      themeMode: widget.themeMode,
+                      notificationsEnabled: widget.notificationsEnabled,
+                      soundEnabled: widget.soundEnabled,
+                      soundVolume: widget.soundVolume,
+                      errorMessage: widget.settingsError,
+                      onThemeModeChanged: widget.onThemeModeChanged,
+                      onNotificationsChanged:
+                          widget.onNotificationsChanged,
+                      onSoundChanged: widget.onSoundChanged,
+                      onSoundVolumeChanged: widget.onSoundVolumeChanged,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: AppSpacing.md),

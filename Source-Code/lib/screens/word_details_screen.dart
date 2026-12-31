@@ -36,11 +36,15 @@ class WordDetailsScreen extends StatefulWidget {
     required this.word,
     this.isBookmarked = false,
     this.onBookmarkToggle,
+    this.soundEnabled = true,
+    this.soundVolume = 1,
   });
 
   final VocabularyWord word;
   final bool isBookmarked;
   final ValueChanged<VocabularyWord>? onBookmarkToggle;
+  final bool soundEnabled;
+  final double soundVolume;
 
   @override
   State<WordDetailsScreen> createState() => _WordDetailsScreenState();
@@ -100,6 +104,10 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
 
   Future<void> _playPronunciation() async {
     if (_isSpeaking) return;
+    if (!widget.soundEnabled) {
+      _showSpeechError('Pronunciation audio is turned off in Settings.');
+      return;
+    }
     setState(() {
       _isSpeaking = true;
       _isPaused = false;
@@ -107,6 +115,7 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
     try {
       await _tts.setLanguage('en-US');
       await _tts.setSpeechRate(0.45);
+      await _tts.setVolume(widget.soundVolume.clamp(0, 1));
       await _tts.speak(widget.word.word);
     } on PlatformException catch (error) {
       if (!mounted) return;

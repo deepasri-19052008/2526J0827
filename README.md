@@ -200,6 +200,14 @@ learning days. It also highlights earned achievement badges and current and best
 streaks, with links to the detailed achievements and learning-history screens.
 Learning statistics and achievements use the account’s locally stored progress.
 
+## Settings
+
+The Profile section links to Settings, where learners can select light, dark,
+or system appearance, enable or disable learning reminders, and control
+pronunciation audio and its volume. Preferences are stored locally and persist
+across app launches. Pronunciation settings are applied when speaking words;
+notification preference is saved for learning reminders.
+
 ## Learning history
 
 The Profile section provides a dedicated learning-history screen. Learners can

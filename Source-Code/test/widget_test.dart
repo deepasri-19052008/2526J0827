@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wordiva_app/app.dart';
 import 'package:wordiva_app/screens/login_screen.dart';
 import 'package:wordiva_app/screens/registration_screen.dart';
+import 'package:wordiva_app/screens/settings_screen.dart';
 import 'package:wordiva_app/screens/vocabulary_search_screen.dart';
 import 'package:wordiva_app/screens/daily_challenge_screen.dart';
 import 'package:wordiva_app/screens/streak_achievements_screen.dart';
@@ -13,6 +14,54 @@ import 'package:wordiva_app/services/auth_repository.dart';
 import 'package:wordiva_app/services/learning_progress.dart';
 
 void main() {
+  testWidgets('settings exposes theme, reminder, and sound controls', (
+    tester,
+  ) async {
+    ThemeMode? selectedTheme;
+    bool? notifications;
+    bool? sound;
+    double? volume;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SettingsScreen(
+          themeMode: ThemeMode.system,
+          notificationsEnabled: true,
+          soundEnabled: true,
+          soundVolume: 1,
+          errorMessage: null,
+          onThemeModeChanged: (value) => selectedTheme = value,
+          onNotificationsChanged: (value) => notifications = value,
+          onSoundChanged: (value) => sound = value,
+          onSoundVolumeChanged: (value) => volume = value,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Dark'));
+    await tester.pump();
+    expect(selectedTheme, ThemeMode.dark);
+
+    await tester.tap(
+      find.byKey(const ValueKey('settings-notifications-toggle')),
+    );
+    await tester.pump();
+    expect(notifications, isFalse);
+
+    final volumeSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('settings-sound-volume')),
+    );
+    volumeSlider.onChanged!(0.5);
+    expect(volume, 0.5);
+
+    await tester.tap(find.byKey(const ValueKey('settings-sound-toggle')));
+    await tester.pump();
+    expect(sound, isFalse);
+    expect(
+      find.byKey(const ValueKey('settings-sound-volume')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('shows setup guidance when Firebase is not configured', (
     tester,
   ) async {

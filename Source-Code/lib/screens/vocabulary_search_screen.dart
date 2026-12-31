@@ -13,11 +13,15 @@ class VocabularySearchScreen extends StatefulWidget {
     this.bookmarkedWords = const {},
     this.onBookmarkToggle,
     this.onQuizComplete,
+    this.soundEnabled = true,
+    this.soundVolume = 1,
   });
 
   final Set<String> bookmarkedWords;
   final ValueChanged<VocabularyWord>? onBookmarkToggle;
   final void Function(int correct, int total)? onQuizComplete;
+  final bool soundEnabled;
+  final double soundVolume;
 
   @override
   State<VocabularySearchScreen> createState() => _VocabularySearchScreenState();
@@ -520,6 +524,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                             match.word,
                           ),
                           onBookmarkToggle: widget.onBookmarkToggle,
+                          soundEnabled: widget.soundEnabled,
+                          soundVolume: widget.soundVolume,
                         ),
                       ),
                     );

@@ -8,11 +8,15 @@ class LearningHistoryScreen extends StatefulWidget {
     required this.learnedWords,
     required this.savedWords,
     required this.completedActivities,
+    this.soundEnabled = true,
+    this.soundVolume = 1,
   });
 
   final List<String> learnedWords;
   final List<VocabularyWord> savedWords;
   final List<LearningActivity> completedActivities;
+  final bool soundEnabled;
+  final double soundVolume;
 
   @override
   State<LearningHistoryScreen> createState() =>
@@ -158,6 +162,8 @@ class _LearningHistoryScreenState extends State<LearningHistoryScreen> {
                                 builder: (_) => WordDetailsScreen(
                                   word: word,
                                   isBookmarked: true,
+                                  soundEnabled: widget.soundEnabled,
+                                  soundVolume: widget.soundVolume,
                                 ),
                               ),
                             );
