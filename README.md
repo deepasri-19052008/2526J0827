@@ -174,3 +174,7 @@ search also matches terms in those sentences. Search results and details share
 the same vocabulary data model in
 `Source-Code/lib/screens/vocabulary_search_screen.dart` and
 `Source-Code/lib/screens/word_details_screen.dart`.
+
+The pronunciation area also provides play and pause controls. Wordiva uses the
+device's English text-to-speech voice to speak each word at a learner-friendly
+pace; available voice quality depends on the platform's installed speech engine.

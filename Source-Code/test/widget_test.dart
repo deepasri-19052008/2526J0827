@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wordiva_app/app.dart';
 import 'package:wordiva_app/screens/login_screen.dart';
@@ -96,6 +97,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('word-details-screen')), findsOneWidget);
       expect(find.byKey(const ValueKey('word-details-name')), findsOneWidget);
+      final speechCalls = <MethodCall>[];
+      const speechChannel = MethodChannel('flutter_tts');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(speechChannel, (call) async {
+            speechCalls.add(call);
+            return 1;
+          });
+      await tester.tap(find.byKey(const ValueKey('play-pronunciation')));
+      await tester.pumpAndSettle();
+      expect(speechCalls.any((call) => call.method == 'speak'), isTrue);
+      await tester.tap(find.byKey(const ValueKey('pause-pronunciation')));
+      await tester.pumpAndSettle();
+      expect(speechCalls.any((call) => call.method == 'pause'), isTrue);
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(speechChannel, null);
       expect(
         find.byKey(const ValueKey('word-details-pronunciation')),
         findsOneWidget,

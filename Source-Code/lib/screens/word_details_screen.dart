@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 
 class VocabularyWord {
   const VocabularyWord({
@@ -20,10 +24,107 @@ class VocabularyWord {
   final List<String> antonyms;
 }
 
-class WordDetailsScreen extends StatelessWidget {
+class WordDetailsScreen extends StatefulWidget {
   const WordDetailsScreen({super.key, required this.word});
 
   final VocabularyWord word;
+
+  @override
+  State<WordDetailsScreen> createState() => _WordDetailsScreenState();
+}
+
+class _WordDetailsScreenState extends State<WordDetailsScreen> {
+  final _tts = FlutterTts();
+  bool _isSpeaking = false;
+  bool _isPaused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tts.setStartHandler(() {
+      if (!mounted) return;
+      setState(() {
+        _isSpeaking = true;
+        _isPaused = false;
+      });
+    });
+    _tts.setCompletionHandler(() {
+      if (!mounted) return;
+      setState(() {
+        _isSpeaking = false;
+        _isPaused = false;
+      });
+    });
+    _tts.setPauseHandler(() {
+      if (!mounted) return;
+      setState(() {
+        _isSpeaking = false;
+        _isPaused = true;
+      });
+    });
+    _tts.setContinueHandler(() {
+      if (!mounted) return;
+      setState(() {
+        _isSpeaking = true;
+        _isPaused = false;
+      });
+    });
+    _tts.setCancelHandler(() {
+      if (!mounted) return;
+      setState(() {
+        _isSpeaking = false;
+        _isPaused = false;
+      });
+    });
+    _tts.setErrorHandler((error) => _showSpeechError(error.toString()));
+  }
+
+  Future<void> _playPronunciation() async {
+    if (_isSpeaking) return;
+    setState(() {
+      _isSpeaking = true;
+      _isPaused = false;
+    });
+    try {
+      await _tts.setLanguage('en-US');
+      await _tts.setSpeechRate(0.45);
+      await _tts.speak(widget.word.word);
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isSpeaking = false;
+        _isPaused = false;
+      });
+      _showSpeechError(error.message ?? 'Could not play pronunciation.');
+    }
+  }
+
+  Future<void> _pausePronunciation() async {
+    if (!_isSpeaking) return;
+    try {
+      await _tts.pause();
+      if (!mounted) return;
+      setState(() {
+        _isSpeaking = false;
+        _isPaused = true;
+      });
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      _showSpeechError(error.message ?? 'Could not pause pronunciation.');
+    }
+  }
+
+  void _showSpeechError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Pronunciation audio: $message')));
+  }
+
+  @override
+  void dispose() {
+    unawaited(_tts.stop());
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,16 +152,40 @@ class WordDetailsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      word.word,
+                      widget.word.word,
                       key: const ValueKey('word-details-name'),
                       style: Theme.of(context).textTheme.headlineMedium
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${word.pronunciation}  ·  ${word.partOfSpeech}',
+                      '${widget.word.pronunciation}  ·  ${widget.word.partOfSpeech}',
                       key: const ValueKey('word-details-pronunciation'),
                       style: Theme.of(context).textTheme.bodyLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        FilledButton.tonalIcon(
+                          key: const ValueKey('play-pronunciation'),
+                          onPressed: _isSpeaking ? null : _playPronunciation,
+                          icon: Icon(
+                            _isPaused
+                                ? Icons.replay_rounded
+                                : Icons.play_arrow_rounded,
+                          ),
+                          label: Text(
+                            _isPaused ? 'Play again' : 'Play pronunciation',
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          key: const ValueKey('pause-pronunciation'),
+                          onPressed: _isSpeaking ? _pausePronunciation : null,
+                          icon: const Icon(Icons.pause_rounded),
+                          label: const Text('Pause'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -71,7 +196,7 @@ class WordDetailsScreen extends StatelessWidget {
               title: 'Meaning',
               icon: Icons.menu_book_rounded,
               child: Text(
-                word.meaning,
+                widget.word.meaning,
                 key: const ValueKey('word-details-meaning'),
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
@@ -80,7 +205,7 @@ class WordDetailsScreen extends StatelessWidget {
               title: 'Everyday example',
               icon: Icons.chat_bubble_outline_rounded,
               child: Text(
-                '“${word.example}”',
+                '“${widget.word.example}”',
                 key: const ValueKey('word-details-example'),
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
@@ -89,7 +214,7 @@ class WordDetailsScreen extends StatelessWidget {
               title: 'Part of speech',
               icon: Icons.category_outlined,
               child: Text(
-                word.partOfSpeech,
+                widget.word.partOfSpeech,
                 key: const ValueKey('word-details-part-of-speech'),
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
@@ -102,7 +227,7 @@ class WordDetailsScreen extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final synonym in word.synonyms)
+                  for (final synonym in widget.word.synonyms)
                     Chip(label: Text(synonym)),
                 ],
               ),
@@ -115,7 +240,7 @@ class WordDetailsScreen extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final antonym in word.antonyms)
+                  for (final antonym in widget.word.antonyms)
                     Chip(label: Text(antonym)),
                 ],
               ),
