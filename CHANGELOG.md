@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d4008e6] - 2026-12-31 17:47:00 IST
+
+- **Progression**: `1adaba4` --> `d4008e6`
+- **Old Commit Hash**: `1adaba4`
+- **New Commit Hash**: `d4008e6`
+- **Timestamp (IST)**: `2026-12-31 17:47:00 IST`
+- **Commit Message**: `add learning history`
+
+### Progression Summary
+Replaced the placeholder history screen with a searchable learning-history experience.
+Added Profile access to revisit studied daily words, saved vocabulary words, and completed quiz activities.
+Recorded daily-word learning and quiz completions in session history for later review.
+Updated widget coverage and README documentation for the learning-history workflow.
+
+### Keylogger Report
+The newest log captures the prompt requesting a learning history screen and the repository implementation steps.
+It also records the staged-file pre-flight, the `git add .` request, and the `add learning history` commit command.
+The transcript matches the committed history, Profile integration, test, README, and keylogger file changes.
+No unrelated application or configuration behavior was included in this commit.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
