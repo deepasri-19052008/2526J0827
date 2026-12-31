@@ -163,6 +163,14 @@ Signed-in users navigate through four persistent sections:
 The navigation is implemented with an `IndexedStack` and Material 3
 `NavigationBar` in `Source-Code/lib/screens/home_screen.dart`.
 
+## Learning history
+
+The Profile section provides a dedicated learning-history screen. Learners can
+revisit daily words marked as learned, reopen saved vocabulary words, and review
+completed quiz activities. The history screen includes search and displays a
+clear empty state when there is no matching history. Learning history currently
+lasts for the active app session.
+
 ## Vocabulary search
 
 The Explorer section includes instant vocabulary search. As the user types,

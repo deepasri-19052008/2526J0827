@@ -231,6 +231,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Profile'), findsWidgets);
       expect(find.text('sam@example.com'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('open-learning-history')),
+        findsOneWidget,
+      );
+
+      await tester.tap(
+        find.byKey(const ValueKey('open-learning-history')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('learning-history-screen')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('learning-history-search')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
 
       final signOut = find.text('Sign out');
       await tester.ensureVisible(signOut);

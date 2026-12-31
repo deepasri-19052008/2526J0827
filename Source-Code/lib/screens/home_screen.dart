@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
 import 'vocabulary_search_screen.dart';
 import 'word_details_screen.dart';
+import 'history_screen.dart';
 
 class WordivaHomeScreen extends StatefulWidget {
   const WordivaHomeScreen({
@@ -118,6 +119,8 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   int _completedQuizzes = 0;
   int _quizCorrect = 0;
   int _quizAttempted = 0;
+  final Set<String> _studiedWords = {};
+  final List<LearningActivity> _completedActivities = [];
 
   int get _wordsLearned => _dailyWordLearned ? 1 : 0;
   int get _quizAccuracy =>
@@ -135,6 +138,13 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
       _completedQuizzes++;
       _quizCorrect += correct;
       _quizAttempted += total;
+      _completedActivities.insert(
+        0,
+        LearningActivity(
+          title: 'Vocabulary quiz',
+          detail: '$correct out of $total correct',
+        ),
+      );
     });
   }
 
@@ -187,7 +197,14 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 
   void _toggleDailyWord() {
-    setState(() => _dailyWordLearned = !_dailyWordLearned);
+    setState(() {
+      _dailyWordLearned = !_dailyWordLearned;
+      if (_dailyWordLearned) {
+        _studiedWords.add(_todayWord.word);
+      } else {
+        _studiedWords.remove(_todayWord.word);
+      }
+    });
   }
 
   void _toggleBookmark(VocabularyWord word) {
@@ -651,6 +668,27 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            child: ListTile(
+              key: const ValueKey('open-learning-history'),
+              leading: const Icon(Icons.history_rounded),
+              title: const Text('Learning history'),
+              subtitle: const Text('Revisit studied words and activities'),
+              trailing: const Icon(Icons.arrow_forward_rounded),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => LearningHistoryScreen(
+                      learnedWords: _studiedWords.toList(),
+                      savedWords: _bookmarkedWords.values.toList(),
+                      completedActivities: _completedActivities,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: AppSpacing.md),
