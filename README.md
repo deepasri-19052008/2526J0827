@@ -1,7 +1,8 @@
 # Wordiva
 
-Wordiva is a Flutter application for Android and web, with branded onboarding,
-Firebase email/password authentication, and a rainwater planning app shell.
+Wordiva is a Flutter vocabulary-learning app for Android and web, with branded
+onboarding, Firebase email/password authentication, a daily word, and themed
+learning categories.
 
 ## Project structure
 
@@ -11,7 +12,7 @@ Source-Code/
 │   └── images/       # Images and other app assets
 ├── lib/
 │   ├── models/       # App data models
-│   ├── screens/      # Splash, onboarding, login, registration, and app screens
+│   ├── screens/      # Splash, vocabulary onboarding, login, registration, dashboard
 │   ├── services/     # Auth repository and Firebase Auth integration
 │   ├── theme/        # Shared colors, spacing, radii, and Material themes
 │   ├── utils/        # Shared form validation helpers
@@ -63,8 +64,7 @@ button styles.
 | **Components** | Theme-wide card, filled/outlined button, app bar, and input decoration styles |
 
 Use the shared `AppSpacing`, `AppRadius`, and `AppColors` values rather than
-introducing one-off dimensions or colors. The welcome screen demonstrates the
-palette, card treatment, and button hierarchy.
+introducing one-off dimensions or colors.
 
 ## Branded splash screen
 
@@ -76,11 +76,11 @@ and its transition are in `Source-Code/lib/screens/splash_screen.dart`.
 
 ## Feature onboarding
 
-After the splash screen, a swipeable three-page introduction highlights
-rainwater collection estimates, storage planning, and harvesting guidance with
-custom vector illustrations. Page indicators, back/continue controls, a skip
-action, and a final button make the flow easy to navigate. Completing or
-skipping onboarding opens the login screen. The flow is implemented in
+After the splash screen, a swipeable three-page introduction highlights the
+daily word, vocabulary categories, and learning progress with custom vector
+illustrations. Page indicators, back/continue controls, a skip action, and a
+final button make the flow easy to navigate. Completing or skipping onboarding
+opens the login screen. The flow is implemented in
 `Source-Code/lib/screens/onboarding_screen.dart`.
 
 ## Login screen
@@ -129,3 +129,13 @@ users to onboarding/login. Registration stores the display name in the Firebase
 user profile. Signing out clears the Firebase session and returns to login.
 Passwords are sent to Firebase Auth and are not saved in local preferences.
 Widget tests use a fake auth repository and do not need a Firebase project.
+
+## Home dashboard
+
+The signed-in dashboard greets the learner by name, features a daily vocabulary
+word with its definition and example, and offers a searchable set of themed
+learning categories. Progress cards show words learned, a daily streak, and
+daily-goal progress; learning the featured word updates these counts for the
+current app session. Category data and progress are currently demo content and
+are not persisted between sessions. The dashboard is implemented in
+`Source-Code/lib/screens/home_screen.dart`.

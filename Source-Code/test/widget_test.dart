@@ -15,44 +15,69 @@ void main() {
     expect(find.text('Connect Wordiva to Firebase'), findsOneWidget);
   });
 
-  testWidgets('onboarding leads to login and session changes route the app', (
-    tester,
-  ) async {
-    final authRepository = _FakeAuthRepository();
-    await tester.pumpWidget(WordivaApp(authRepository: authRepository));
-    await tester.pump();
+  testWidgets(
+    'sign in opens the learning dashboard and session changes route',
+    (tester) async {
+      final authRepository = _FakeAuthRepository();
+      await tester.pumpWidget(WordivaApp(authRepository: authRepository));
+      await tester.pump();
 
-    expect(find.text('A little space for your next big idea.'), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 2300));
-    await tester.pumpAndSettle();
-    expect(find.text('See your rainwater potential'), findsOneWidget);
+      expect(
+        find.text('A little space for your next big idea.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(milliseconds: 2300));
+      await tester.pumpAndSettle();
+      expect(find.text('Make a little room for wonder'), findsOneWidget);
 
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Explore Wordiva'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome back'), findsOneWidget);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Explore Wordiva'));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
 
-    await tester.enterText(
-      find.byKey(const ValueKey('email-field')),
-      'sam@example.com',
-    );
-    await tester.enterText(
-      find.byKey(const ValueKey('password-field')),
-      'rainwater123',
-    );
-    await tester.tap(find.text('Sign in'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome to Wordiva'), findsOneWidget);
-    expect(find.text('Signed in as sam@example.com'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('email-field')),
+        'sam@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('password-field')),
+        'securepass123',
+      );
+      await tester.tap(find.text('Sign in'));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Sign out'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
-  });
+      expect(find.byKey(const ValueKey('dashboard-greeting')), findsOneWidget);
+      expect(find.text('Word of the day'), findsOneWidget);
+      expect(find.text('Learning categories'), findsOneWidget);
+      expect(find.text('Everyday English'), findsOneWidget);
+      expect(find.text('Nature & Science'), findsOneWidget);
+      expect(find.text('0 / 5'), findsOneWidget);
+
+      final learnIt = find.text('Learn it');
+      await tester.ensureVisible(learnIt);
+      await tester.tap(learnIt);
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 5'), findsOneWidget);
+      expect(find.text('Learned'), findsOneWidget);
+
+      final search = find.byKey(const ValueKey('category-search'));
+      await tester.ensureVisible(search);
+      await tester.enterText(search, 'creative');
+      await tester.pumpAndSettle();
+      expect(find.text('Creative Writing'), findsOneWidget);
+      expect(find.text('Everyday English'), findsNothing);
+
+      final signOut = find.byTooltip('Sign out');
+      await tester.ensureVisible(signOut);
+      await tester.tap(signOut);
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
+    },
+  );
 
   testWidgets('login validates inputs and toggles password visibility', (
     tester,

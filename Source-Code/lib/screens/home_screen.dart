@@ -19,7 +19,71 @@ class WordivaHomeScreen extends StatefulWidget {
 }
 
 class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
+  static const _categories = [
+    _LearningCategory(
+      name: 'Everyday English',
+      description: 'Useful words for daily conversations',
+      wordCount: 48,
+      icon: Icons.chat_bubble_outline_rounded,
+      color: Color(0xFF176B5B),
+      tint: Color(0xFFDCEFE9),
+    ),
+    _LearningCategory(
+      name: 'Nature & Science',
+      description: 'Explore the world around you',
+      wordCount: 36,
+      icon: Icons.eco_rounded,
+      color: Color(0xFF567A43),
+      tint: Color(0xFFE7F0DE),
+    ),
+    _LearningCategory(
+      name: 'Creative Writing',
+      description: 'Find fresh ways to express ideas',
+      wordCount: 42,
+      icon: Icons.draw_rounded,
+      color: Color(0xFF667BEA),
+      tint: Color(0xFFE5E8FF),
+    ),
+    _LearningCategory(
+      name: 'Work & Business',
+      description: 'Build confidence with work-ready words',
+      wordCount: 30,
+      icon: Icons.lightbulb_outline_rounded,
+      color: Color(0xFFB36B14),
+      tint: Color(0xFFFFEBD1),
+    ),
+  ];
+
+  final _searchController = TextEditingController();
   bool _isSigningOut = false;
+  bool _dailyWordLearned = false;
+
+  int get _wordsLearned => _dailyWordLearned ? 1 : 0;
+
+  String get _greeting {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  String get _displayName {
+    final name = widget.user.displayName?.trim();
+    if (name != null && name.isNotEmpty) return name.split(' ').first;
+    return widget.user.email.split('@').first;
+  }
+
+  List<_LearningCategory> get _visibleCategories {
+    final query = _searchController.text.trim().toLowerCase();
+    if (query.isEmpty) return _categories;
+    return _categories
+        .where(
+          (category) =>
+              category.name.toLowerCase().contains(query) ||
+              category.description.toLowerCase().contains(query),
+        )
+        .toList();
+  }
 
   Future<void> _signOut() async {
     if (_isSigningOut) return;
@@ -36,9 +100,20 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
     }
   }
 
+  void _toggleDailyWord() {
+    setState(() => _dailyWordLearned = !_dailyWordLearned);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final categories = _visibleCategories;
 
     return Scaffold(
       body: SafeArea(
@@ -46,7 +121,7 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 520),
+              constraints: const BoxConstraints(maxWidth: 760),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -74,101 +149,137 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xxl),
+                  const SizedBox(height: AppSpacing.xl),
                   Text(
-                    'Signed in as ${widget.user.displayName?.isNotEmpty == true ? widget.user.displayName : widget.user.email}',
-                    style: Theme.of(context).textTheme.bodyMedium
+                    '$_greeting, $_displayName',
+                    key: const ValueKey('dashboard-greeting'),
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Ready to discover a new word?',
+                    style: Theme.of(context).textTheme.bodyLarge
                         ?.copyWith(color: colors.onSurfaceVariant),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'A FRESH SPACE FOR IDEAS',
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: colors.primary, letterSpacing: 1.4),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'Welcome to Wordiva',
-                    style: Theme.of(context).textTheme.headlineLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    'A more considered workspace for your ideas, words, and what comes next.',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.55,
+                  const SizedBox(height: AppSpacing.lg),
+                  TextField(
+                    key: const ValueKey('category-search'),
+                    controller: _searchController,
+                    onChanged: (_) => setState(() {}),
+                    textInputAction: TextInputAction.search,
+                    decoration: const InputDecoration(
+                      hintText: 'Search learning categories',
+                      prefixIcon: Icon(Icons.search_rounded),
+                      suffixIcon: Icon(Icons.tune_rounded),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.lg),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              _ColorSwatch(color: colors.primary),
-                              const SizedBox(width: AppSpacing.sm),
-                              _ColorSwatch(color: colors.secondary),
-                              const SizedBox(width: AppSpacing.sm),
-                              _ColorSwatch(color: colors.tertiary),
-                              const Spacer(),
-                              Icon(Icons.spa_rounded, color: colors.primary),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          Text(
-                            'Thoughtful by design',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'Calm colors, confident type, and room to think.',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: colors.onSurfaceVariant),
-                          ),
-                        ],
-                      ),
-                    ),
+                  _SectionHeading(
+                    eyebrow: 'A MOMENT OF WORDIVA',
+                    title: 'Word of the day',
+                    icon: Icons.auto_awesome_rounded,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Your Wordiva space is ready.'),
-                          ),
+                  const SizedBox(height: AppSpacing.md),
+                  _DailyWordCard(
+                    isLearned: _dailyWordLearned,
+                    onToggleLearned: _toggleDailyWord,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  _SectionHeading(
+                    eyebrow: 'YOUR LEARNING JOURNEY',
+                    title: 'Your progress',
+                    icon: Icons.insights_rounded,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final compact = constraints.maxWidth < 480;
+                      final statCards = [
+                        _ProgressCard(
+                          icon: Icons.menu_book_rounded,
+                          label: 'Words learned',
+                          value: '$_wordsLearned',
+                          accent: colors.primary,
+                          tint: colors.primaryContainer,
+                        ),
+                        _ProgressCard(
+                          icon: Icons.local_fire_department_rounded,
+                          label: 'Day streak',
+                          value: _dailyWordLearned ? '1' : '0',
+                          accent: const Color(0xFFB36B14),
+                          tint: const Color(0xFFFFEBD1),
+                        ),
+                        _ProgressCard(
+                          icon: Icons.flag_rounded,
+                          label: 'Daily goal',
+                          value: '$_wordsLearned / 5',
+                          accent: colors.tertiary,
+                          tint: const Color(0xFFE5E8FF),
+                        ),
+                      ];
+
+                      if (compact) {
+                        return Column(
+                          children: [
+                            for (final card in statCards) ...[
+                              card,
+                              if (card != statCards.last)
+                                const SizedBox(height: AppSpacing.sm),
+                            ],
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          for (
+                            var index = 0;
+                            index < statCards.length;
+                            index++
+                          ) ...[
+                            Expanded(child: statCards[index]),
+                            if (index < statCards.length - 1)
+                              const SizedBox(width: AppSpacing.sm),
+                          ],
+                        ],
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  _SectionHeading(
+                    eyebrow: 'FIND YOUR NEXT FAVORITE',
+                    title: 'Learning categories',
+                    icon: Icons.grid_view_rounded,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  if (categories.isEmpty)
+                    _EmptySearchState(query: _searchController.text)
+                  else
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns = constraints.maxWidth >= 540 ? 2 : 1;
+                        final itemWidth = columns == 2
+                            ? (constraints.maxWidth - AppSpacing.sm) / 2
+                            : constraints.maxWidth;
+                        return Wrap(
+                          spacing: AppSpacing.sm,
+                          runSpacing: AppSpacing.sm,
+                          children: [
+                            for (final category in categories)
+                              SizedBox(
+                                width: itemWidth,
+                                child: _CategoryCard(category: category),
+                              ),
+                          ],
                         );
                       },
-                      icon: const Icon(Icons.arrow_forward_rounded),
-                      label: const Text('Get started'),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton(
-                      onPressed: () => showDialog<void>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: const Text('Designed to feel clear'),
-                          content: const Text(
-                            'Wordiva pairs a nature-inspired palette with '
-                            'readable type, rounded surfaces, and a steady '
-                            'spacing rhythm.',
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: const Text('Sounds good'),
-                            ),
-                          ],
-                        ),
-                      ),
-                      child: const Text('Explore the design'),
+                  const SizedBox(height: AppSpacing.lg),
+                  Center(
+                    child: Text(
+                      'A small step today, a richer vocabulary tomorrow.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                   ),
                 ],
@@ -181,20 +292,329 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 }
 
-class _ColorSwatch extends StatelessWidget {
-  const _ColorSwatch({required this.color});
+class _LearningCategory {
+  const _LearningCategory({
+    required this.name,
+    required this.description,
+    required this.wordCount,
+    required this.icon,
+    required this.color,
+    required this.tint,
+  });
 
+  final String name;
+  final String description;
+  final int wordCount;
+  final IconData icon;
   final Color color;
+  final Color tint;
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({
+    required this.eyebrow,
+    required this.title,
+    required this.icon,
+  });
+
+  final String eyebrow;
+  final String title;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 24,
-      height: 24,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                eyebrow,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: colors.primary,
+                  letterSpacing: 1.15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+            ],
+          ),
+        ),
+        Icon(icon, color: colors.primary),
+      ],
+    );
+  }
+}
+
+class _DailyWordCard extends StatelessWidget {
+  const _DailyWordCard({
+    required this.isLearned,
+    required this.onToggleLearned,
+  });
+
+  final bool isLearned;
+  final VoidCallback onToggleLearned;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: AppColors.primary,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    'TODAY\'S PICK',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Colors.white,
+                      letterSpacing: 1.1,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                const Icon(Icons.wb_sunny_outlined, color: Color(0xFFFFD18B)),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'serendipity',
+                        style: Theme.of(context).textTheme.headlineMedium
+                            ?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '/ˌser.ənˈdɪp.ə.ti/  ·  noun',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.78),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 44,
+                  color: Colors.white.withValues(alpha: 0.8),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              'The joy of finding something lovely when you weren\'t looking for it.',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Colors.white, height: 1.45),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '“Finding this little bookshop was pure serendipity.”',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                FilledButton.tonalIcon(
+                  onPressed: onToggleLearned,
+                  icon: Icon(
+                    isLearned
+                        ? Icons.check_circle_rounded
+                        : Icons.bookmark_add_outlined,
+                    size: 18,
+                  ),
+                  label: Text(isLearned ? 'Learned' : 'Learn it'),
+                  style: FilledButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressCard extends StatelessWidget {
+  const _ProgressCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.accent,
+    required this.tint,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color accent;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: tint,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(icon, size: 21, color: accent),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(color: accent, fontWeight: FontWeight.w800),
+                  ),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryCard extends StatelessWidget {
+  const _CategoryCard({required this.category});
+
+  final _LearningCategory category;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: category.tint,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Icon(category.icon, color: category.color),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    category.name,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    category.description,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    '${category.wordCount} words to explore',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: category.color,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 16,
+              color: colors.outline,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptySearchState extends StatelessWidget {
+  const _EmptySearchState({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          children: [
+            Icon(
+              Icons.search_off_rounded,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                'No categories found for “$query”. Try another search.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
