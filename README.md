@@ -10,9 +10,9 @@ Source-Code/
 │   └── images/       # Images and other app assets
 ├── lib/
 │   ├── models/       # App data models
-│   ├── screens/      # App screens
+│   ├── screens/      # App screens, including the animated splash screen
 │   ├── services/     # Data and platform services
-│   ├── widgets/      # Reusable UI components
+│   ├── widgets/      # Reusable UI components, including the Wordiva logo
 │   ├── theme/        # Shared colors, spacing, radii, and Material themes
 │   ├── app.dart      # Root app widget
 │   └── main.dart     # Application entry point
@@ -64,3 +64,11 @@ button styles.
 Use the shared `AppSpacing`, `AppRadius`, and `AppColors` values rather than
 introducing one-off dimensions or colors. The welcome screen demonstrates the
 palette, card treatment, and button hierarchy.
+
+## Branded splash screen
+
+On launch, Wordiva displays a custom vector logo and wordmark on a deep teal
+gradient. A softly pulsing logo and indeterminate progress bar provide a brief
+loading animation, followed by a fade into the welcome screen. The reusable
+logo lives in `Source-Code/lib/widgets/wordiva_logo.dart`; the splash screen
+and its transition are in `Source-Code/lib/screens/splash_screen.dart`.
