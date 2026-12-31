@@ -163,3 +163,11 @@ matching words update immediately and are displayed with pronunciation, part of
 speech, and meaning. Suggestions appear for partial matches and can be selected
 with one tap. An empty-query view lists suggested and featured words, while an
 unmatched query shows a clear no-results state.
+
+## Word details
+
+Selecting a matching vocabulary word opens a dedicated details screen. It
+displays the word, pronunciation, part of speech, meaning, synonyms, and
+antonyms. Search results and details share the same vocabulary data model in
+`Source-Code/lib/screens/vocabulary_search_screen.dart` and
+`Source-Code/lib/screens/word_details_screen.dart`.

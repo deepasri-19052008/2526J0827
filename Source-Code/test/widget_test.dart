@@ -92,6 +92,29 @@ void main() {
       expect(find.byKey(const ValueKey('result-eloquent')), findsOneWidget);
       expect(find.byKey(const ValueKey('suggestion-eloquent')), findsOneWidget);
 
+      await tester.tap(find.byKey(const ValueKey('open-details-eloquent')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('word-details-screen')), findsOneWidget);
+      expect(find.byKey(const ValueKey('word-details-name')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('word-details-pronunciation')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('word-details-meaning')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('word-details-synonyms')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('word-details-antonyms')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+
       await tester.enterText(
         find.byKey(const ValueKey('vocabulary-search-field')),
         'unknownword',

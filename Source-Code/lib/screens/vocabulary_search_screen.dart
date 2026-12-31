@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'word_details_screen.dart';
+
 class VocabularySearchScreen extends StatefulWidget {
   const VocabularySearchScreen({super.key});
 
@@ -9,54 +11,68 @@ class VocabularySearchScreen extends StatefulWidget {
 
 class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
   static const _vocabulary = [
-    _VocabularyWord(
+    VocabularyWord(
       word: 'serendipity',
       pronunciation: '/ˌser.ənˈdɪp.ə.ti/',
       partOfSpeech: 'noun',
       meaning: 'The joy of finding something lovely when you are not looking.',
+      synonyms: ['chance', 'luck', 'discovery'],
+      antonyms: ['misfortune', 'design'],
     ),
-    _VocabularyWord(
+    VocabularyWord(
       word: 'resilient',
       pronunciation: '/rɪˈzɪl.i.ənt/',
       partOfSpeech: 'adjective',
       meaning: 'Able to recover quickly after difficulties or change.',
+      synonyms: ['adaptable', 'strong', 'durable'],
+      antonyms: ['fragile', 'weak', 'vulnerable'],
     ),
-    _VocabularyWord(
+    VocabularyWord(
       word: 'eloquent',
       pronunciation: '/ˈel.ə.kwənt/',
       partOfSpeech: 'adjective',
       meaning: 'Fluent or persuasive in speaking or writing.',
+      synonyms: ['articulate', 'expressive', 'persuasive'],
+      antonyms: ['inarticulate', 'tongue-tied', 'vague'],
     ),
-    _VocabularyWord(
+    VocabularyWord(
       word: 'luminous',
       pronunciation: '/ˈluː.mɪ.nəs/',
       partOfSpeech: 'adjective',
       meaning: 'Giving off light or appearing bright and clear.',
+      synonyms: ['radiant', 'bright', 'glowing'],
+      antonyms: ['dim', 'dark', 'dull'],
     ),
-    _VocabularyWord(
+    VocabularyWord(
       word: 'meticulous',
       pronunciation: '/məˈtɪk.jə.ləs/',
       partOfSpeech: 'adjective',
       meaning: 'Very careful about small details and accuracy.',
+      synonyms: ['precise', 'careful', 'thorough'],
+      antonyms: ['careless', 'negligent', 'sloppy'],
     ),
-    _VocabularyWord(
+    VocabularyWord(
       word: 'curiosity',
       pronunciation: '/ˌkjʊə.riˈɒs.ə.ti/',
       partOfSpeech: 'noun',
       meaning: 'A strong desire to know or learn something.',
+      synonyms: ['interest', 'inquisitiveness', 'wonder'],
+      antonyms: ['indifference', 'apathy', 'disinterest'],
     ),
-    _VocabularyWord(
+    VocabularyWord(
       word: 'tranquil',
       pronunciation: '/ˈtræŋ.kwɪl/',
       partOfSpeech: 'adjective',
       meaning: 'Free from disturbance; calm and peaceful.',
+      synonyms: ['peaceful', 'serene', 'still'],
+      antonyms: ['chaotic', 'agitated', 'turbulent'],
     ),
   ];
 
   final _searchController = TextEditingController();
   String _query = '';
 
-  List<_VocabularyWord> get _suggestions {
+  List<VocabularyWord> get _suggestions {
     if (_query.isEmpty) {
       return _vocabulary.take(4).toList();
     }
@@ -70,7 +86,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
         .toList();
   }
 
-  List<_VocabularyWord> get _matches {
+  List<VocabularyWord> get _matches {
     if (_query.isEmpty) return _vocabulary;
     return _vocabulary
         .where(
@@ -190,6 +206,14 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
               Card(
                 key: ValueKey('result-${match.word}'),
                 child: ListTile(
+                  key: ValueKey('open-details-${match.word}'),
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => WordDetailsScreen(word: match),
+                      ),
+                    );
+                  },
                   title: Text(
                     match.word,
                     style: Theme.of(context).textTheme.titleMedium
@@ -208,18 +232,4 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       ),
     );
   }
-}
-
-class _VocabularyWord {
-  const _VocabularyWord({
-    required this.word,
-    required this.pronunciation,
-    required this.partOfSpeech,
-    required this.meaning,
-  });
-
-  final String word;
-  final String pronunciation;
-  final String partOfSpeech;
-  final String meaning;
 }
