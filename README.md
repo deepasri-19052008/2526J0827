@@ -133,9 +133,11 @@ Widget tests use a fake auth repository and do not need a Firebase project.
 ## Home dashboard
 
 The signed-in dashboard greets the learner by name, features a searchable set of
-themed learning categories, and shows learning progress. Progress cards show
-words learned, a daily streak, and daily-goal progress. Category data, progress,
-and bookmarks are currently demo content and are not persisted between sessions.
+themed learning categories, and provides a learning progress dashboard. Progress
+cards show words learned, completed quizzes, overall quiz accuracy, and completed
+daily activities. The dashboard also lists today's word, quiz, and saved-word
+activities with clear completion indicators. Category data, progress, and
+bookmarks are currently demo content and are not persisted between sessions.
 The dashboard is implemented in
 `Source-Code/lib/screens/home_screen.dart`.
 

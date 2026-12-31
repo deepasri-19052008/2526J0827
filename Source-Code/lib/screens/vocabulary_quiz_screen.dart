@@ -7,10 +7,12 @@ class VocabularyQuizScreen extends StatefulWidget {
     super.key,
     required this.questions,
     required this.answerPool,
+    this.onComplete,
   });
 
   final List<VocabularyWord> questions;
   final List<VocabularyWord> answerPool;
+  final void Function(int correct, int total)? onComplete;
 
   @override
   State<VocabularyQuizScreen> createState() => _VocabularyQuizScreenState();
@@ -51,6 +53,9 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen> {
   }
 
   void _nextQuestion() {
+    if (_questionIndex == widget.questions.length - 1) {
+      widget.onComplete?.call(_score, widget.questions.length);
+    }
     setState(() {
       _questionIndex++;
       _selectedAnswer = null;

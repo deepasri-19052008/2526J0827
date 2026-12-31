@@ -115,8 +115,28 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   final Map<String, VocabularyWord> _bookmarkedWords = {};
   String _savedQuery = '';
   int _selectedIndex = 0;
+  int _completedQuizzes = 0;
+  int _quizCorrect = 0;
+  int _quizAttempted = 0;
 
   int get _wordsLearned => _dailyWordLearned ? 1 : 0;
+  int get _quizAccuracy =>
+      _quizAttempted == 0 ? 0 : (_quizCorrect * 100 / _quizAttempted).round();
+  int get _dailyActivities {
+    var completed = 0;
+    if (_dailyWordLearned) completed++;
+    if (_completedQuizzes > 0) completed++;
+    if (_bookmarkedWords.isNotEmpty) completed++;
+    return completed;
+  }
+
+  void _recordQuizCompletion(int correct, int total) {
+    setState(() {
+      _completedQuizzes++;
+      _quizCorrect += correct;
+      _quizAttempted += total;
+    });
+  }
 
   _DailyVocabulary get _todayWord {
     final now = DateTime.now();
@@ -284,11 +304,25 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                               tint: colors.primaryContainer,
                             ),
                             _ProgressCard(
-                              icon: Icons.local_fire_department_rounded,
-                              label: 'Day streak',
-                              value: _dailyWordLearned ? '1' : '0',
+                              icon: Icons.quiz_rounded,
+                              label: 'Quizzes completed',
+                              value: '$_completedQuizzes',
                               accent: const Color(0xFFB36B14),
                               tint: const Color(0xFFFFEBD1),
+                            ),
+                            _ProgressCard(
+                              icon: Icons.track_changes_rounded,
+                              label: 'Quiz accuracy',
+                              value: '$_quizAccuracy%',
+                              accent: colors.tertiary,
+                              tint: const Color(0xFFE5E8FF),
+                            ),
+                            _ProgressCard(
+                              icon: Icons.calendar_today_rounded,
+                              label: 'Daily activities',
+                              value: '$_dailyActivities',
+                              accent: colors.secondary,
+                              tint: colors.secondaryContainer,
                             ),
                             _ProgressCard(
                               icon: Icons.flag_rounded,
@@ -324,6 +358,39 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                             ],
                           );
                         },
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Card(
+                        key: const ValueKey('daily-learning-activities'),
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.md),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Today’s activities',
+                                style: Theme.of(context).textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              _ActivityRow(
+                                key: const ValueKey('activity-daily-word'),
+                                label: 'Learn today’s word',
+                                completed: _dailyWordLearned,
+                              ),
+                              _ActivityRow(
+                                key: const ValueKey('activity-quiz'),
+                                label: 'Complete a quiz',
+                                completed: _completedQuizzes > 0,
+                              ),
+                              _ActivityRow(
+                                key: const ValueKey('activity-save-word'),
+                                label: 'Save a vocabulary word',
+                                completed: _bookmarkedWords.isNotEmpty,
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
                       _SectionHeading(
@@ -412,6 +479,7 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
     return VocabularySearchScreen(
       bookmarkedWords: _bookmarkedWords.keys.toSet(),
       onBookmarkToggle: _toggleBookmark,
+      onQuizComplete: _recordQuizCompletion,
     );
   }
 
@@ -807,6 +875,48 @@ class _DailyWordCard extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ActivityRow extends StatelessWidget {
+  const _ActivityRow({
+    super.key,
+    required this.label,
+    required this.completed,
+  });
+
+  final String label;
+  final bool completed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: Row(
+        children: [
+          Icon(
+            completed
+                ? Icons.check_circle_rounded
+                : Icons.radio_button_unchecked_rounded,
+            color: completed ? colors.primary : colors.outline,
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: completed
+                    ? colors.onSurface
+                    : colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Text(completed ? 'Done' : 'To do'),
+        ],
       ),
     );
   }

@@ -64,6 +64,13 @@ void main() {
       expect(find.text('Everyday English'), findsOneWidget);
       expect(find.text('Nature & Science'), findsOneWidget);
       expect(find.text('0 / 5'), findsOneWidget);
+      expect(find.text('Quizzes completed'), findsOneWidget);
+      expect(find.text('Quiz accuracy'), findsOneWidget);
+      expect(find.text('Daily activities'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('daily-learning-activities')),
+        findsOneWidget,
+      );
 
       final learnIt = find.text('Learn it');
       await tester.ensureVisible(learnIt);
