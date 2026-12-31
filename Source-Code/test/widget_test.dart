@@ -94,19 +94,32 @@ void main() {
       expect(find.byKey(const ValueKey('result-eloquent')), findsOneWidget);
       expect(find.byKey(const ValueKey('suggestion-eloquent')), findsOneWidget);
 
-      final eloquentResult = find.byKey(
-        const ValueKey('open-details-eloquent'),
+      final eloquentBookmark = find.byKey(
+        const ValueKey('bookmark-eloquent'),
       );
       await tester.drag(
         find.byKey(const ValueKey('vocabulary-search-screen')),
         const Offset(0, -180),
       );
       await tester.pumpAndSettle();
+      await tester.ensureVisible(eloquentBookmark);
+      await tester.tap(eloquentBookmark);
+      await tester.pumpAndSettle();
+      final eloquentResult = find.byKey(
+        const ValueKey('open-details-eloquent'),
+      );
       await tester.ensureVisible(eloquentResult);
       await tester.tap(eloquentResult);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('word-details-screen')), findsOneWidget);
       expect(find.byKey(const ValueKey('word-details-name')), findsOneWidget);
+      expect(find.text('Bookmarked'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('toggle-word-bookmark')));
+      await tester.pumpAndSettle();
+      expect(find.text('Save word'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('toggle-word-bookmark')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bookmarked'), findsOneWidget);
       final speechCalls = <MethodCall>[];
       const speechChannel = MethodChannel('flutter_tts');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -182,6 +195,10 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('nav-saved')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('nav-saved')), findsOneWidget);
+      expect(find.byKey(const ValueKey('saved-word-eloquent')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('remove-bookmark-eloquent')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('saved-word-eloquent')), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey('nav-profile')));
       await tester.pumpAndSettle();

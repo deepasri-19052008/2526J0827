@@ -3,7 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'word_details_screen.dart';
 
 class VocabularySearchScreen extends StatefulWidget {
-  const VocabularySearchScreen({super.key});
+  const VocabularySearchScreen({
+    super.key,
+    this.bookmarkedWords = const {},
+    this.onBookmarkToggle,
+  });
+
+  final Set<String> bookmarkedWords;
+  final ValueChanged<VocabularyWord>? onBookmarkToggle;
 
   @override
   State<VocabularySearchScreen> createState() => _VocabularySearchScreenState();
@@ -401,7 +408,12 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => WordDetailsScreen(word: match),
+                        builder: (_) => WordDetailsScreen(
+                          word: match,
+                          isBookmarked:
+                              widget.bookmarkedWords.contains(match.word),
+                          onBookmarkToggle: widget.onBookmarkToggle,
+                        ),
                       ),
                     );
                   },
@@ -414,7 +426,20 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                     '${match.pronunciation} · ${match.partOfSpeech}\n${match.meaning}',
                   ),
                   isThreeLine: true,
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  trailing: IconButton(
+                    key: ValueKey('bookmark-${match.word}'),
+                    tooltip: widget.bookmarkedWords.contains(match.word)
+                        ? 'Remove bookmark'
+                        : 'Add bookmark',
+                    onPressed: widget.onBookmarkToggle == null
+                        ? null
+                        : () => widget.onBookmarkToggle!(match),
+                    icon: Icon(
+                      widget.bookmarkedWords.contains(match.word)
+                          ? Icons.bookmark_rounded
+                          : Icons.bookmark_add_outlined,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),

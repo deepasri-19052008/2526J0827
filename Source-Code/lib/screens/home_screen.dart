@@ -4,6 +4,7 @@ import '../services/auth_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
 import 'vocabulary_search_screen.dart';
+import 'word_details_screen.dart';
 
 class WordivaHomeScreen extends StatefulWidget {
   const WordivaHomeScreen({
@@ -110,6 +111,7 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   final _searchController = TextEditingController();
   bool _isSigningOut = false;
   bool _dailyWordLearned = false;
+  final Map<String, VocabularyWord> _bookmarkedWords = {};
   int _selectedIndex = 0;
 
   int get _wordsLearned => _dailyWordLearned ? 1 : 0;
@@ -164,6 +166,16 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
 
   void _toggleDailyWord() {
     setState(() => _dailyWordLearned = !_dailyWordLearned);
+  }
+
+  void _toggleBookmark(VocabularyWord word) {
+    setState(() {
+      if (_bookmarkedWords.containsKey(word.word)) {
+        _bookmarkedWords.remove(word.word);
+      } else {
+        _bookmarkedWords[word.word] = word;
+      }
+    });
   }
 
   @override
@@ -394,7 +406,10 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 
   Widget _buildExplorerPage(List<_LearningCategory> categories) {
-    return const VocabularySearchScreen();
+    return VocabularySearchScreen(
+      bookmarkedWords: _bookmarkedWords.keys.toSet(),
+      onBookmarkToggle: _toggleBookmark,
+    );
   }
 
   Widget _buildSavedPage(ColorScheme colors) {
@@ -418,8 +433,8 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                 subtitle: Text(_todayWord.partOfSpeech),
                 trailing: const Icon(Icons.check_circle_rounded),
               ),
-            )
-          else
+            ),
+          if (_bookmarkedWords.isEmpty && !_dailyWordLearned)
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
@@ -437,12 +452,38 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Mark a word as learned to add it here.',
+                      'Bookmark a word from Explorer to keep it here.',
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium
                           ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                   ],
+                ),
+              ),
+            ),
+          for (final word in _bookmarkedWords.values)
+            Card(
+              key: ValueKey('saved-word-${word.word}'),
+              child: ListTile(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => WordDetailsScreen(
+                        word: word,
+                        isBookmarked: true,
+                        onBookmarkToggle: _toggleBookmark,
+                      ),
+                    ),
+                  );
+                },
+                leading: const Icon(Icons.bookmark_rounded),
+                title: Text(word.word),
+                subtitle: Text(word.meaning),
+                trailing: IconButton(
+                  key: ValueKey('remove-bookmark-${word.word}'),
+                  tooltip: 'Remove bookmark',
+                  onPressed: () => _toggleBookmark(word),
+                  icon: const Icon(Icons.bookmark_remove_outlined),
                 ),
               ),
             ),

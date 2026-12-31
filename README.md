@@ -136,10 +136,10 @@ The signed-in dashboard greets the learner by name, features a daily vocabulary
 word that changes each day, and offers a searchable set of themed learning
 categories. The daily-word card presents the vocabulary word, pronunciation,
 part of speech, meaning, and an example sentence. Marking it as learned updates
-the progress cards and adds it to the Saved section for the current app
-session. Progress cards show words learned, a daily streak, and daily-goal
-progress. Category data and progress are currently demo content and are not
-persisted between sessions. The dashboard is implemented in
+the progress cards and displays it in the Saved section. Progress cards show
+words learned, a daily streak, and daily-goal progress. Category data, progress,
+and bookmarks are currently demo content and are not persisted between sessions.
+The dashboard is implemented in
 `Source-Code/lib/screens/home_screen.dart`.
 
 ## Bottom navigation
@@ -150,7 +150,7 @@ Signed-in users navigate through four persistent sections:
 |---|---|
 | **Home** | Daily word, learning progress, and category overview |
 | **Explorer** | Searchable vocabulary category browser |
-| **Saved** | Saved/learned words; updates when the daily word is marked learned |
+| **Saved** | Bookmarked vocabulary and the daily word when marked learned |
 | **Profile** | User details, learning streak, and sign-out action |
 
 The navigation is implemented with an `IndexedStack` and Material 3
@@ -162,7 +162,8 @@ The Explorer section includes instant vocabulary search. As the user types,
 matching words update immediately and are displayed with pronunciation, part of
 speech, and meaning. Suggestions appear for partial matches and can be selected
 with one tap. An empty-query view lists suggested and featured words, while an
-unmatched query shows a clear no-results state.
+unmatched query shows a clear no-results state. Bookmark controls on results
+let learners add or remove words from Saved without opening word details.
 
 ## Word details
 
@@ -179,6 +180,14 @@ the same vocabulary data model in
 The pronunciation area also provides play and pause controls. Wordiva uses the
 device's English text-to-speech voice to speak each word at a learner-friendly
 pace; available voice quality depends on the platform's installed speech engine.
+
+## Bookmarks
+
+Learners can save a favorite from an Explorer result or its word-details screen.
+The Saved section lists bookmarked words with their meanings, supports opening
+their full details, and provides a remove control. Bookmarks update immediately
+across Explorer, details, and Saved, and currently last only for the active app
+session.
 
 ## Topic-based vocabulary
 

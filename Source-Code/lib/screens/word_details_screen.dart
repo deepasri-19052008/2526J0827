@@ -31,9 +31,16 @@ class VocabularyWord {
 }
 
 class WordDetailsScreen extends StatefulWidget {
-  const WordDetailsScreen({super.key, required this.word});
+  const WordDetailsScreen({
+    super.key,
+    required this.word,
+    this.isBookmarked = false,
+    this.onBookmarkToggle,
+  });
 
   final VocabularyWord word;
+  final bool isBookmarked;
+  final ValueChanged<VocabularyWord>? onBookmarkToggle;
 
   @override
   State<WordDetailsScreen> createState() => _WordDetailsScreenState();
@@ -43,6 +50,12 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
   final _tts = FlutterTts();
   bool _isSpeaking = false;
   bool _isPaused = false;
+  late bool _isBookmarked = widget.isBookmarked;
+
+  void _toggleBookmark() {
+    setState(() => _isBookmarked = !_isBookmarked);
+    widget.onBookmarkToggle?.call(widget.word);
+  }
 
   @override
   void initState() {
@@ -173,6 +186,20 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
                     Wrap(
                       spacing: 8,
                       children: [
+                        OutlinedButton.icon(
+                          key: const ValueKey('toggle-word-bookmark'),
+                          onPressed: widget.onBookmarkToggle == null
+                              ? null
+                              : _toggleBookmark,
+                          icon: Icon(
+                            _isBookmarked
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_add_outlined,
+                          ),
+                          label: Text(
+                            _isBookmarked ? 'Bookmarked' : 'Save word',
+                          ),
+                        ),
                         FilledButton.tonalIcon(
                           key: const ValueKey('play-pronunciation'),
                           onPressed: _isSpeaking ? null : _playPronunciation,
