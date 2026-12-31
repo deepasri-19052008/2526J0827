@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'word_details_screen.dart';
+import 'vocabulary_flashcards_screen.dart';
 
 class VocabularySearchScreen extends StatefulWidget {
   const VocabularySearchScreen({
@@ -249,9 +250,30 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
         key: const ValueKey('vocabulary-search-screen'),
         padding: const EdgeInsets.all(20),
         children: [
-          Text(
-            'Vocabulary search',
-            style: Theme.of(context).textTheme.headlineMedium,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Vocabulary search',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('open-vocabulary-flashcards'),
+                tooltip: 'Study ${matches.length} flashcards',
+                onPressed: matches.isEmpty
+                    ? null
+                    : () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) =>
+                                VocabularyFlashcardsScreen(words: matches),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.style_rounded),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(

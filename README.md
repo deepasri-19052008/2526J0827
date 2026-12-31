@@ -165,6 +165,14 @@ with one tap. An empty-query view lists suggested and featured words, while an
 unmatched query shows a clear no-results state. Bookmark controls on results
 let learners add or remove words from Saved without opening word details.
 
+## Vocabulary flashcards
+
+Explorer includes a flashcard study mode for the words currently matching the
+search and topic/level filters. Each card presents the vocabulary word on the
+front and flips with a 3D animation to reveal its meaning and easy explanation.
+Learners can tap the card or the flip control, move between cards, and follow
+their position in the deck.
+
 ## Word details
 
 Selecting a matching vocabulary word opens a dedicated details screen. It

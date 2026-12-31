@@ -91,17 +91,17 @@ void main() {
         'eloquent',
       );
       await tester.pump();
+      await tester.drag(
+        find.byKey(const ValueKey('vocabulary-search-screen')),
+        const Offset(0, -180),
+      );
+      await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('result-eloquent')), findsOneWidget);
       expect(find.byKey(const ValueKey('suggestion-eloquent')), findsOneWidget);
 
       final eloquentBookmark = find.byKey(
         const ValueKey('bookmark-eloquent'),
       );
-      await tester.drag(
-        find.byKey(const ValueKey('vocabulary-search-screen')),
-        const Offset(0, -180),
-      );
-      await tester.pumpAndSettle();
       await tester.ensureVisible(eloquentBookmark);
       await tester.tap(eloquentBookmark);
       await tester.pumpAndSettle();
@@ -237,6 +237,46 @@ void main() {
       expect(find.text('Sign in'), findsOneWidget);
     },
   );
+
+  testWidgets('Explorer opens interactive vocabulary flashcards', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: VocabularySearchScreen()),
+      ),
+    );
+
+    final flashcardsButton = find.byKey(
+      const ValueKey('open-vocabulary-flashcards'),
+    );
+    await tester.ensureVisible(flashcardsButton);
+    await tester.tap(flashcardsButton);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('vocabulary-flashcards-screen')),
+      findsOneWidget,
+    );
+    expect(find.text('serendipity'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('flashcard-card')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('flashcard-meaning')), findsOneWidget);
+    expect(
+      find.text('The joy of finding something lovely when you are not looking.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('flashcard-next')));
+    await tester.pumpAndSettle();
+    expect(find.text('Card 2 of 13'), findsOneWidget);
+    expect(find.text('resilient'), findsOneWidget);
+    expect(find.byKey(const ValueKey('flashcard-word')), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('vocabulary-search-screen')),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('learning level filters vocabulary by difficulty', (
     tester,
