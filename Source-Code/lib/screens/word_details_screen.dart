@@ -6,6 +6,7 @@ class VocabularyWord {
     required this.pronunciation,
     required this.partOfSpeech,
     required this.meaning,
+    required this.example,
     required this.synonyms,
     required this.antonyms,
   });
@@ -14,6 +15,7 @@ class VocabularyWord {
   final String pronunciation;
   final String partOfSpeech;
   final String meaning;
+  final String example;
   final List<String> synonyms;
   final List<String> antonyms;
 }
@@ -71,6 +73,15 @@ class WordDetailsScreen extends StatelessWidget {
               child: Text(
                 word.meaning,
                 key: const ValueKey('word-details-meaning'),
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            _DetailsSection(
+              title: 'Everyday example',
+              icon: Icons.chat_bubble_outline_rounded,
+              child: Text(
+                '“${word.example}”',
+                key: const ValueKey('word-details-example'),
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
             ),

@@ -16,6 +16,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˌser.ənˈdɪp.ə.ti/',
       partOfSpeech: 'noun',
       meaning: 'The joy of finding something lovely when you are not looking.',
+      example: 'Finding that little cafe by chance was pure serendipity.',
       synonyms: ['chance', 'luck', 'discovery'],
       antonyms: ['misfortune', 'design'],
     ),
@@ -24,6 +25,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/rɪˈzɪl.i.ənt/',
       partOfSpeech: 'adjective',
       meaning: 'Able to recover quickly after difficulties or change.',
+      example: 'She stayed resilient and kept practicing after the setback.',
       synonyms: ['adaptable', 'strong', 'durable'],
       antonyms: ['fragile', 'weak', 'vulnerable'],
     ),
@@ -32,6 +34,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˈel.ə.kwənt/',
       partOfSpeech: 'adjective',
       meaning: 'Fluent or persuasive in speaking or writing.',
+      example: 'He gave an eloquent thank-you speech at dinner.',
       synonyms: ['articulate', 'expressive', 'persuasive'],
       antonyms: ['inarticulate', 'tongue-tied', 'vague'],
     ),
@@ -40,6 +43,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˈluː.mɪ.nəs/',
       partOfSpeech: 'adjective',
       meaning: 'Giving off light or appearing bright and clear.',
+      example: 'The luminous screen was easy to read in the dark.',
       synonyms: ['radiant', 'bright', 'glowing'],
       antonyms: ['dim', 'dark', 'dull'],
     ),
@@ -48,6 +52,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/məˈtɪk.jə.ləs/',
       partOfSpeech: 'adjective',
       meaning: 'Very careful about small details and accuracy.',
+      example: 'Maya is meticulous when checking her grocery list.',
       synonyms: ['precise', 'careful', 'thorough'],
       antonyms: ['careless', 'negligent', 'sloppy'],
     ),
@@ -56,6 +61,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˌkjʊə.riˈɒs.ə.ti/',
       partOfSpeech: 'noun',
       meaning: 'A strong desire to know or learn something.',
+      example: 'My curiosity made me ask how the recipe worked.',
       synonyms: ['interest', 'inquisitiveness', 'wonder'],
       antonyms: ['indifference', 'apathy', 'disinterest'],
     ),
@@ -64,6 +70,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˈtræŋ.kwɪl/',
       partOfSpeech: 'adjective',
       meaning: 'Free from disturbance; calm and peaceful.',
+      example: 'We enjoyed a tranquil walk through the park.',
       synonyms: ['peaceful', 'serene', 'still'],
       antonyms: ['chaotic', 'agitated', 'turbulent'],
     ),
@@ -93,6 +100,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
           (item) =>
               item.word.toLowerCase().contains(_query) ||
               item.meaning.toLowerCase().contains(_query) ||
+              item.example.toLowerCase().contains(_query) ||
               item.partOfSpeech.toLowerCase().contains(_query),
         )
         .toList();

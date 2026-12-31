@@ -168,6 +168,9 @@ unmatched query shows a clear no-results state.
 
 Selecting a matching vocabulary word opens a dedicated details screen. It
 displays the word, pronunciation, part of speech, meaning, synonyms, and
-antonyms. Search results and details share the same vocabulary data model in
+antonyms, plus a short everyday example sentence that demonstrates natural
+usage. All vocabulary entries in the search collection include an example, and
+search also matches terms in those sentences. Search results and details share
+the same vocabulary data model in
 `Source-Code/lib/screens/vocabulary_search_screen.dart` and
 `Source-Code/lib/screens/word_details_screen.dart`.
