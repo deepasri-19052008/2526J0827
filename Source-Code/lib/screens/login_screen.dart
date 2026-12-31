@@ -89,7 +89,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Sign in to pick up where your water plan left off.',
+                    'Sign in to pick up where you left off.',
                     style: Theme.of(context).textTheme.bodyLarge
                         ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
                   ),

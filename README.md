@@ -315,3 +315,40 @@ Learners can also filter the vocabulary by **Beginner**, **Intermediate**, or
 **Advanced** level. Each word is assigned a learning level, and the level filter
 can be combined with a topic filter. Select **All levels** to browse the full
 range again; each word's details show its assigned level.
+
+## Android release builds
+
+From `Source-Code/`, build the Android release variant with:
+
+```powershell
+flutter build apk --release
+# Add Firebase options to enable authentication in the APK:
+flutter build apk --release --dart-define-from-file=firebase-config.json
+```
+
+The APK is written to
+`Source-Code/build/app/outputs/flutter-apk/app-release.apk`. If Firebase
+configuration is unavailable, the build can still be used to verify the app,
+but authentication remains on the setup-guidance screen.
+
+**The current Android release configuration is for local testing, not
+distribution.** `Source-Code/android/app/build.gradle.kts` still uses the
+placeholder application ID `com.example.rainwater_calculator` and signs the
+release variant with the debug key. Before publishing, choose a permanent,
+unique application ID, register that exact ID in Firebase, configure a private
+release keystore and release signing in Gradle, then rebuild and test the
+signed APK. Keep keystores, passwords, and Firebase configuration out of source
+control. Do not distribute an APK signed with the debug key.
+
+## Project maintenance
+
+The Flutter source, platform projects, bundled vocabulary and artwork, and
+widget tests are all under `Source-Code/`. From that directory, use
+`flutter pub get` after changing dependencies, `flutter analyze` for static
+analysis, and `flutter test` for the automated suite. The narrow-phone widget
+test exercises the dashboard and Explorer activities at a 320 px viewport.
+Use `flutter run -d chrome` for web or `flutter run` for a connected device;
+pass `--dart-define-from-file=firebase-config.json` when testing Firebase
+authentication. Local bookmarks, learned-word records, completed activity
+history, progress, streaks, and preferences are stored on-device per account;
+they are not synchronized across devices.

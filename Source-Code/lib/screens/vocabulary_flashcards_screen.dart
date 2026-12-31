@@ -157,8 +157,10 @@ class _VocabularyFlashcardsScreenState extends State<VocabularyFlashcardsScreen>
                         ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
                     children: [
                       IconButton(
                         key: const ValueKey('flashcard-previous'),
@@ -168,14 +170,12 @@ class _VocabularyFlashcardsScreenState extends State<VocabularyFlashcardsScreen>
                             : () => _showCard(_currentIndex - 1),
                         icon: const Icon(Icons.arrow_back_rounded),
                       ),
-                      const SizedBox(width: 8),
                       FilledButton.tonalIcon(
                         key: const ValueKey('flashcard-flip-button'),
                         onPressed: _flip,
                         icon: const Icon(Icons.flip_rounded),
                         label: const Text('Flip card'),
                       ),
-                      const SizedBox(width: 8),
                       IconButton(
                         key: const ValueKey('flashcard-next'),
                         tooltip: 'Next card',

@@ -20,6 +20,70 @@ import 'package:wordiva_app/services/user_learning_data_storage.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
+  testWidgets('dashboard and explorer fit a narrow phone viewport', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final authRepository = _FakeAuthRepository()
+      ..user = const AuthUser(id: 'narrow-user', email: 'learner@example.com');
+    await tester.pumpWidget(WordivaApp(authRepository: authRepository));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    for (final section in ['nav-explorer', 'nav-saved', 'nav-profile']) {
+      await tester.tap(find.byKey(ValueKey(section)));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.tap(find.byKey(const ValueKey('nav-explorer')));
+    await tester.pumpAndSettle();
+    final flashcards = find.byKey(
+      const ValueKey('open-vocabulary-flashcards'),
+    );
+    await tester.ensureVisible(flashcards);
+    await tester.tap(flashcards);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('vocabulary-flashcards-screen')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    for (final activity in {
+      'open-vocabulary-quiz': 'vocabulary-quiz-screen',
+      'open-vocabulary-fill-blanks': 'vocabulary-fill-blanks-screen',
+      'open-vocabulary-matching': 'vocabulary-matching-screen',
+      'open-vocabulary-conversation': 'vocabulary-conversation-screen',
+    }.entries) {
+      final action = find.byKey(ValueKey(activity.key));
+      await tester.ensureVisible(action);
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey(activity.value)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byKey(const ValueKey('nav-home')));
+    await tester.pumpAndSettle();
+    final dailyChallenge = find.byKey(
+      const ValueKey('daily-learning-challenge-card'),
+    );
+    await tester.ensureVisible(dailyChallenge);
+    await tester.tap(dailyChallenge);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('daily-challenge-screen')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('bookmarks, history, progress, and preferences survive restart', (
     tester,
   ) async {

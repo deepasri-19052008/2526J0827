@@ -262,106 +262,124 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
     final colors = Theme.of(context).colorScheme;
     final suggestions = _suggestions;
     final matches = _matches;
+    final studyActions = <Widget>[
+      IconButton(
+        key: const ValueKey('open-vocabulary-quiz'),
+        tooltip: 'Start vocabulary quiz',
+        onPressed: matches.isEmpty
+            ? null
+            : () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VocabularyQuizScreen(
+                      questions: matches,
+                      answerPool: _vocabulary,
+                      onComplete: widget.onQuizComplete,
+                    ),
+                  ),
+                );
+              },
+        icon: const Icon(Icons.quiz_outlined),
+      ),
+      IconButton(
+        key: const ValueKey('open-vocabulary-flashcards'),
+        tooltip: 'Study ${matches.length} flashcards',
+        onPressed: matches.isEmpty
+            ? null
+            : () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VocabularyFlashcardsScreen(words: matches),
+                  ),
+                );
+              },
+        icon: const Icon(Icons.style_rounded),
+      ),
+      IconButton(
+        key: const ValueKey('open-vocabulary-fill-blanks'),
+        tooltip: 'Complete fill-in-the-blank sentences',
+        onPressed: matches.isEmpty
+            ? null
+            : () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VocabularyFillBlanksScreen(
+                      words: matches,
+                      answerPool: _vocabulary,
+                    ),
+                  ),
+                );
+              },
+        icon: const Icon(Icons.edit_note_rounded),
+      ),
+      IconButton(
+        key: const ValueKey('open-vocabulary-matching'),
+        tooltip: 'Match synonyms and antonyms',
+        onPressed: matches.isEmpty
+            ? null
+            : () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VocabularyMatchingScreen(
+                      words: matches,
+                      answerPool: _vocabulary,
+                    ),
+                  ),
+                );
+              },
+        icon: const Icon(Icons.compare_arrows_rounded),
+      ),
+      IconButton(
+        key: const ValueKey('open-vocabulary-conversation'),
+        tooltip: 'Practice real-life conversations',
+        onPressed: matches.isEmpty
+            ? null
+            : () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => VocabularyConversationScreen(
+                      words: matches.map((word) => word.word).toList(),
+                    ),
+                  ),
+                );
+              },
+        icon: const Icon(Icons.chat_rounded),
+      ),
+    ];
 
     return SafeArea(
       child: ListView(
         key: const ValueKey('vocabulary-search-screen'),
         padding: const EdgeInsets.all(20),
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Vocabulary search',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-              ),
-              IconButton(
-                key: const ValueKey('open-vocabulary-quiz'),
-                tooltip: 'Start vocabulary quiz',
-                onPressed: matches.isEmpty
-                    ? null
-                    : () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => VocabularyQuizScreen(
-                              questions: matches,
-                              answerPool: _vocabulary,
-                              onComplete: widget.onQuizComplete,
-                            ),
-                          ),
-                        );
-                      },
-                icon: const Icon(Icons.quiz_outlined),
-              ),
-              IconButton(
-                key: const ValueKey('open-vocabulary-flashcards'),
-                tooltip: 'Study ${matches.length} flashcards',
-                onPressed: matches.isEmpty
-                    ? null
-                    : () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                VocabularyFlashcardsScreen(words: matches),
-                          ),
-                        );
-                      },
-                icon: const Icon(Icons.style_rounded),
-              ),
-              IconButton(
-                key: const ValueKey('open-vocabulary-fill-blanks'),
-                tooltip: 'Complete fill-in-the-blank sentences',
-                onPressed: matches.isEmpty
-                    ? null
-                    : () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => VocabularyFillBlanksScreen(
-                              words: matches,
-                              answerPool: _vocabulary,
-                            ),
-                          ),
-                        );
-                      },
-                icon: const Icon(Icons.edit_note_rounded),
-              ),
-              IconButton(
-                key: const ValueKey('open-vocabulary-matching'),
-                tooltip: 'Match synonyms and antonyms',
-                onPressed: matches.isEmpty
-                    ? null
-                    : () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => VocabularyMatchingScreen(
-                              words: matches,
-                              answerPool: _vocabulary,
-                            ),
-                          ),
-                        );
-                      },
-                icon: const Icon(Icons.compare_arrows_rounded),
-              ),
-              IconButton(
-                key: const ValueKey('open-vocabulary-conversation'),
-                tooltip: 'Practice real-life conversations',
-                onPressed: matches.isEmpty
-                    ? null
-                    : () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => VocabularyConversationScreen(
-                              words: matches
-                                  .map((word) => word.word)
-                                  .toList(),
-                            ),
-                          ),
-                        );
-                      },
-                icon: const Icon(Icons.chat_rounded),
-              ),
-            ],
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final title = Text(
+                'Vocabulary search',
+                style: Theme.of(context).textTheme.headlineMedium,
+              );
+              if (constraints.maxWidth < 560) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    title,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Wrap(
+                        spacing: 4,
+                        children: studyActions,
+                      ),
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: title),
+                  ...studyActions,
+                ],
+              );
+            },
           ),
           const SizedBox(height: 6),
           Text(

@@ -90,7 +90,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Set up your details to keep your water plans together.',
+                    'Create an account to save your vocabulary progress.',
                     style: Theme.of(context).textTheme.bodyLarge
                         ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
                   ),
