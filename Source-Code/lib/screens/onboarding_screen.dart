@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
-import 'home_screen.dart';
+import 'login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -51,12 +51,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pageController = PageController();
   int _currentPage = 0;
 
-  void _goToHome() {
+  void _goToLogin() {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 400),
         pageBuilder: (context, animation, secondaryAnimation) =>
-            const WordivaHomeScreen(),
+            const LoginScreen(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(opacity: animation, child: child),
       ),
@@ -65,7 +65,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _continue() {
     if (_currentPage == _features.length - 1) {
-      _goToHome();
+      _goToLogin();
       return;
     }
 
@@ -123,7 +123,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       const Spacer(),
                       if (_currentPage < _features.length - 1)
                         TextButton(
-                          onPressed: _goToHome,
+                          onPressed: _goToLogin,
                           child: const Text('Skip'),
                         )
                       else

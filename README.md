@@ -10,7 +10,7 @@ Source-Code/
 │   └── images/       # Images and other app assets
 ├── lib/
 │   ├── models/       # App data models
-│   ├── screens/      # App screens, splash screen, and feature onboarding
+│   ├── screens/      # Splash, feature onboarding, login, and app screens
 │   ├── services/     # Data and platform services
 │   ├── widgets/      # Reusable UI components, including the Wordiva logo
 │   ├── theme/        # Shared colors, spacing, radii, and Material themes
@@ -79,5 +79,12 @@ After the splash screen, a swipeable three-page introduction highlights
 rainwater collection estimates, storage planning, and harvesting guidance with
 custom vector illustrations. Page indicators, back/continue controls, a skip
 action, and a final button make the flow easy to navigate. Completing or
-skipping onboarding opens the welcome screen. The flow is implemented in
-`Source-Code/lib/screens/onboarding_screen.dart`.
+skipping onboarding opens the login screen, with a guest option to continue to
+the app. The flow is implemented in `Source-Code/lib/screens/onboarding_screen.dart`.
+
+## Login screen
+
+The branded login screen includes email and password fields, inline validation,
+and a password visibility toggle. It currently validates input locally only;
+no authentication provider or account service is connected. Users can continue
+as guests to reach the app. See `Source-Code/lib/screens/login_screen.dart`.
