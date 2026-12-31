@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a09f73e] - 2026-12-31 18:10:53 IST
+
+- **Progression**: `f9d617e` --> `89a7848` --> `a09f73e`
+- **Old Commit Hash**: `f9d617e` (changelog commit: `89a7848`)
+- **New Commit Hash**: `a09f73e`
+- **Timestamp (IST)**: `2026-12-31 18:10:53 IST`
+- **Commit Message**: `add achievements and streaks`
+
+### Progression Summary
+Added a learning streak and badge model that tracks active days, consecutive streaks, and nine achievement milestones.
+Persisted progress per account with SharedPreferences and recorded activity from daily words, bookmarks, quizzes, and challenges.
+Built a Streak and achievements screen with a seven-day strip, badge progress, unlock dates, and filters, linked from Home and Profile.
+Updated README documentation and widget coverage for streak calculation, badge unlocking, and filtering.
+
+### Keylogger Report
+The newest log `2026-12-31__18-05-28.log` records the next profile-screen prompt typed after this work.
+The earlier log `2026-12-31__17-20-35.log` captures prompt 29 requesting the streak and achievement system plus README update.
+It also records `git add .`, `git commit -m 'add achievements and streaks'`, and `git push origin main`.
+The transcript matches the committed streak service, achievements screen, Home integration, tests, README, and log changes.
+
+---
+
 ## [f9d617e] - 2026-12-31 17:56:00 IST
 
 - **Progression**: `d4008e6` --> `021e4b6` --> `f9d617e`
