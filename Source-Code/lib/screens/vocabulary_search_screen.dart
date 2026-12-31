@@ -5,6 +5,7 @@ import 'vocabulary_flashcards_screen.dart';
 import 'vocabulary_quiz_screen.dart';
 import 'vocabulary_fill_blanks_screen.dart';
 import 'vocabulary_matching_screen.dart';
+import 'vocabulary_conversation_screen.dart';
 
 class VocabularySearchScreen extends StatefulWidget {
   const VocabularySearchScreen({
@@ -334,6 +335,24 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                         );
                       },
                 icon: const Icon(Icons.compare_arrows_rounded),
+              ),
+              IconButton(
+                key: const ValueKey('open-vocabulary-conversation'),
+                tooltip: 'Practice real-life conversations',
+                onPressed: matches.isEmpty
+                    ? null
+                    : () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => VocabularyConversationScreen(
+                              words: matches
+                                  .map((word) => word.word)
+                                  .toList(),
+                            ),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.chat_rounded),
               ),
             ],
           ),

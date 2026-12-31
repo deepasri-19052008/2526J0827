@@ -202,6 +202,14 @@ a vocabulary word, and then select the matching related term. Each result is
 checked immediately, with overall progress and a final score. The activity uses
 the synonyms and antonyms already stored with each vocabulary entry.
 
+## Real-life conversation practice
+
+Explorer includes a conversation-practice section based on the words currently
+matching the search and topic/level filters. Each situation presents an everyday
+real-life prompt, and learners choose the response that uses the target
+vocabulary word naturally. The activity gives immediate vocabulary-use
+feedback, tracks progress and score, and can be restarted.
+
 ## Word details
 
 Selecting a matching vocabulary word opens a dedicated details screen. It

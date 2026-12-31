@@ -361,6 +361,41 @@ void main() {
     expect(find.text('Correct!'), findsOneWidget);
   });
 
+  testWidgets('real-life conversation practice validates vocabulary usage', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: VocabularySearchScreen())),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('vocabulary-search-field')),
+      'serendipity',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('open-vocabulary-conversation')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('vocabulary-conversation-screen')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('conversation-situation')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('conversation-option-0')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('conversation-feedback')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Correct!'), findsOneWidget);
+  });
+
   testWidgets('quiz validates answers and shows immediate feedback', (
     tester,
   ) async {
