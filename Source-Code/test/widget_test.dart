@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wordiva_app/app.dart';
 import 'package:wordiva_app/screens/login_screen.dart';
 import 'package:wordiva_app/screens/onboarding_screen.dart';
+import 'package:wordiva_app/screens/registration_screen.dart';
 
 void main() {
   testWidgets('Wordiva splash transitions to onboarding', (
@@ -77,5 +78,66 @@ void main() {
     await tester.tap(find.byTooltip('Show password'));
     await tester.pump();
     expect(find.byTooltip('Hide password'), findsOneWidget);
+  });
+
+  testWidgets('registration validates required and matching fields', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: RegistrationScreen()));
+
+    final createAccount = find.text('Create account');
+    await tester.ensureVisible(createAccount);
+    await tester.tap(createAccount);
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your name'), findsOneWidget);
+    expect(find.text('Enter your email address'), findsOneWidget);
+    expect(find.text('Enter your password'), findsOneWidget);
+    expect(find.text('Confirm your password'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-name-field')),
+      'Alex Wordiva',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-email-field')),
+      'alex@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-password-field')),
+      'securepass',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-confirm-password-field')),
+      'differentpass',
+    );
+    await tester.ensureVisible(createAccount);
+    await tester.tap(createAccount);
+    await tester.pumpAndSettle();
+    expect(find.text('Passwords do not match'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-confirm-password-field')),
+      'securepass',
+    );
+    await tester.ensureVisible(createAccount);
+    await tester.tap(createAccount);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Your details are valid. Account creation is not connected yet.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('login opens registration screen', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+
+    final registrationLink = find.text('Create an account');
+    await tester.ensureVisible(registrationLink);
+    await tester.tap(registrationLink);
+    await tester.pumpAndSettle();
+    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.text('Confirm password'), findsOneWidget);
   });
 }

@@ -10,10 +10,11 @@ Source-Code/
 │   └── images/       # Images and other app assets
 ├── lib/
 │   ├── models/       # App data models
-│   ├── screens/      # Splash, feature onboarding, login, and app screens
+│   ├── screens/      # Splash, onboarding, login, registration, and app screens
 │   ├── services/     # Data and platform services
 │   ├── widgets/      # Reusable UI components, including the Wordiva logo
 │   ├── theme/        # Shared colors, spacing, radii, and Material themes
+│   ├── utils/        # Shared form validation helpers
 │   ├── app.dart      # Root app widget
 │   └── main.dart     # Application entry point
 ├── test/             # Flutter tests
@@ -85,6 +86,9 @@ the app. The flow is implemented in `Source-Code/lib/screens/onboarding_screen.d
 ## Login screen
 
 The branded login screen includes email and password fields, inline validation,
-and a password visibility toggle. It currently validates input locally only;
-no authentication provider or account service is connected. Users can continue
-as guests to reach the app. See `Source-Code/lib/screens/login_screen.dart`.
+and a password visibility toggle. The registration screen adds name and
+password-confirmation fields with matching-password validation. Both screens
+validate input locally only; no authentication provider or account service is
+connected. Users can continue as guests to reach the app. See
+`Source-Code/lib/screens/login_screen.dart` and
+`Source-Code/lib/screens/registration_screen.dart`.

@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../utils/form_validators.dart';
 import '../widgets/wordiva_logo.dart';
 import 'home_screen.dart';
+import 'registration_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -25,6 +27,14 @@ class _LoginScreenState extends State<LoginScreen> {
         content: Text(
           'Your details are valid. Account sign-in is not connected yet.',
         ),
+      ),
+    );
+  }
+
+  void _openRegistration() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => const RegistrationScreen(),
       ),
     );
   }
@@ -112,18 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   hintText: 'you@example.com',
                                   prefixIcon: Icon(Icons.mail_outline_rounded),
                                 ),
-                                validator: (value) {
-                                  final email = value?.trim() ?? '';
-                                  if (email.isEmpty) {
-                                    return 'Enter your email address';
-                                  }
-                                  if (!RegExp(
-                                    r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                                  ).hasMatch(email)) {
-                                    return 'Enter a valid email address';
-                                  }
-                                  return null;
-                                },
+                                validator: FormValidators.email,
                               ),
                               const SizedBox(height: AppSpacing.md),
                               TextFormField(
@@ -153,16 +152,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ),
                                 ),
-                                validator: (value) {
-                                  final password = value ?? '';
-                                  if (password.isEmpty) {
-                                    return 'Enter your password';
-                                  }
-                                  if (password.length < 8) {
-                                    return 'Password must be at least 8 characters';
-                                  }
-                                  return null;
-                                },
+                                validator: FormValidators.password,
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               FilledButton.icon(
@@ -181,6 +171,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: TextButton(
                       onPressed: _continueAsGuest,
                       child: const Text('Continue as guest'),
+                    ),
+                  ),
+                  Center(
+                    child: TextButton(
+                      onPressed: _openRegistration,
+                      child: const Text('Create an account'),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
