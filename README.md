@@ -186,3 +186,8 @@ Explorer offers selectable vocabulary topics for **Daily life**, **Education**,
 topic filters suggestions and matching word results to vocabulary tagged for
 that subject; **All topics** restores the full collection. Word details also
 show the topics associated with each entry.
+
+Learners can also filter the vocabulary by **Beginner**, **Intermediate**, or
+**Advanced** level. Each word is assigned a learning level, and the level filter
+can be combined with a topic filter. Select **All levels** to browse the full
+range again; each word's details show its assigned level.

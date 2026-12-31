@@ -19,6 +19,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
     'Communication',
   ];
 
+  static const _levels = ['Beginner', 'Intermediate', 'Advanced'];
+
   static const _vocabulary = [
     VocabularyWord(
       word: 'serendipity',
@@ -29,6 +31,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['chance', 'luck', 'discovery'],
       antonyms: ['misfortune', 'design'],
       topics: ['Daily life', 'Travel'],
+      level: 'Advanced',
     ),
     VocabularyWord(
       word: 'resilient',
@@ -39,6 +42,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['adaptable', 'strong', 'durable'],
       antonyms: ['fragile', 'weak', 'vulnerable'],
       topics: ['Daily life', 'Education', 'Workplace'],
+      level: 'Intermediate',
     ),
     VocabularyWord(
       word: 'eloquent',
@@ -49,6 +53,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['articulate', 'expressive', 'persuasive'],
       antonyms: ['inarticulate', 'tongue-tied', 'vague'],
       topics: ['Education', 'Workplace', 'Communication'],
+      level: 'Advanced',
     ),
     VocabularyWord(
       word: 'luminous',
@@ -59,6 +64,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['radiant', 'bright', 'glowing'],
       antonyms: ['dim', 'dark', 'dull'],
       topics: ['Technology'],
+      level: 'Intermediate',
     ),
     VocabularyWord(
       word: 'meticulous',
@@ -69,6 +75,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['precise', 'careful', 'thorough'],
       antonyms: ['careless', 'negligent', 'sloppy'],
       topics: ['Education', 'Workplace'],
+      level: 'Intermediate',
     ),
     VocabularyWord(
       word: 'curiosity',
@@ -79,6 +86,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['interest', 'inquisitiveness', 'wonder'],
       antonyms: ['indifference', 'apathy', 'disinterest'],
       topics: ['Daily life', 'Education', 'Technology'],
+      level: 'Intermediate',
     ),
     VocabularyWord(
       word: 'tranquil',
@@ -89,6 +97,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['peaceful', 'serene', 'still'],
       antonyms: ['chaotic', 'agitated', 'turbulent'],
       topics: ['Daily life', 'Travel'],
+      level: 'Intermediate',
     ),
     VocabularyWord(
       word: 'routine',
@@ -99,6 +108,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['habit', 'custom', 'practice'],
       antonyms: ['change', 'variation', 'disorder'],
       topics: ['Daily life'],
+      level: 'Beginner',
     ),
     VocabularyWord(
       word: 'curious',
@@ -109,6 +119,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['inquisitive', 'interested', 'questioning'],
       antonyms: ['indifferent', 'uninterested', 'incurious'],
       topics: ['Education'],
+      level: 'Beginner',
     ),
     VocabularyWord(
       word: 'collaborate',
@@ -119,6 +130,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['cooperate', 'team up', 'partner'],
       antonyms: ['compete', 'oppose', 'work alone'],
       topics: ['Workplace'],
+      level: 'Intermediate',
     ),
     VocabularyWord(
       word: 'itinerary',
@@ -129,6 +141,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['schedule', 'route', 'travel plan'],
       antonyms: ['improvisation', 'spontaneity'],
       topics: ['Travel'],
+      level: 'Intermediate',
     ),
     VocabularyWord(
       word: 'interface',
@@ -140,6 +153,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['dashboard', 'screen', 'user controls'],
       antonyms: ['back end', 'internal system'],
       topics: ['Technology'],
+      level: 'Beginner',
     ),
     VocabularyWord(
       word: 'clarify',
@@ -150,21 +164,27 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       synonyms: ['explain', 'make clear', 'spell out'],
       antonyms: ['confuse', 'obscure', 'complicate'],
       topics: ['Communication'],
+      level: 'Beginner',
     ),
   ];
 
   final _searchController = TextEditingController();
   String _query = '';
   String? _selectedTopic;
+  String? _selectedLevel;
 
-  List<VocabularyWord> get _topicWords {
-    final topic = _selectedTopic;
-    if (topic == null) return _vocabulary;
-    return _vocabulary.where((item) => item.topics.contains(topic)).toList();
+  List<VocabularyWord> get _filteredVocabulary {
+    return _vocabulary.where((item) {
+      final matchesTopic =
+          _selectedTopic == null || item.topics.contains(_selectedTopic);
+      final matchesLevel =
+          _selectedLevel == null || item.level == _selectedLevel;
+      return matchesTopic && matchesLevel;
+    }).toList();
   }
 
   List<VocabularyWord> get _suggestions {
-    final words = _topicWords;
+    final words = _filteredVocabulary;
     if (_query.isEmpty) {
       return words.take(4).toList();
     }
@@ -179,7 +199,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
   }
 
   List<VocabularyWord> get _matches {
-    final words = _topicWords;
+    final words = _filteredVocabulary;
     if (_query.isEmpty) return words;
     return words
         .where(
@@ -245,6 +265,37 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
           ),
           const SizedBox(height: 24),
           Text(
+            'Choose your level',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            key: const ValueKey('vocabulary-learning-levels'),
+            height: 42,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  ChoiceChip(
+                    key: const ValueKey('level-all'),
+                    label: const Text('All levels'),
+                    selected: _selectedLevel == null,
+                    onSelected: (_) => setState(() => _selectedLevel = null),
+                  ),
+                  for (final level in _levels)
+                    ChoiceChip(
+                      key: ValueKey('level-${level.toLowerCase()}'),
+                      label: Text(level),
+                      selected: _selectedLevel == level,
+                      onSelected: (_) => setState(() => _selectedLevel = level),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
             'Explore by topic',
             style: Theme.of(context).textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w800),
@@ -253,25 +304,27 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
           SizedBox(
             key: const ValueKey('vocabulary-topic-categories'),
             height: 42,
-            child: ListView(
+            child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              children: [
-                ChoiceChip(
-                  key: const ValueKey('topic-all'),
-                  label: const Text('All topics'),
-                  selected: _selectedTopic == null,
-                  onSelected: (_) => setState(() => _selectedTopic = null),
-                ),
-                for (final topic in _topics)
+              child: Row(
+                children: [
                   ChoiceChip(
-                    key: ValueKey(
-                      'topic-${topic.toLowerCase().replaceAll(' ', '-')}',
-                    ),
-                    label: Text(topic),
-                    selected: _selectedTopic == topic,
-                    onSelected: (_) => setState(() => _selectedTopic = topic),
+                    key: const ValueKey('topic-all'),
+                    label: const Text('All topics'),
+                    selected: _selectedTopic == null,
+                    onSelected: (_) => setState(() => _selectedTopic = null),
                   ),
-              ],
+                  for (final topic in _topics)
+                    ChoiceChip(
+                      key: ValueKey(
+                        'topic-${topic.toLowerCase().replaceAll(' ', '-')}',
+                      ),
+                      label: Text(topic),
+                      selected: _selectedTopic == topic,
+                      onSelected: (_) => setState(() => _selectedTopic = topic),
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),

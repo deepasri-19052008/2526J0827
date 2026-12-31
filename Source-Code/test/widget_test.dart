@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wordiva_app/app.dart';
 import 'package:wordiva_app/screens/login_screen.dart';
 import 'package:wordiva_app/screens/registration_screen.dart';
+import 'package:wordiva_app/screens/vocabulary_search_screen.dart';
 import 'package:wordiva_app/services/auth_repository.dart';
 
 void main() {
@@ -96,6 +97,11 @@ void main() {
       final eloquentResult = find.byKey(
         const ValueKey('open-details-eloquent'),
       );
+      await tester.drag(
+        find.byKey(const ValueKey('vocabulary-search-screen')),
+        const Offset(0, -180),
+      );
+      await tester.pumpAndSettle();
       await tester.ensureVisible(eloquentResult);
       await tester.tap(eloquentResult);
       await tester.pumpAndSettle();
@@ -181,6 +187,24 @@ void main() {
       expect(find.text('Sign in'), findsOneWidget);
     },
   );
+
+  testWidgets('learning level filters vocabulary by difficulty', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: VocabularySearchScreen())),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('level-beginner')));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byKey(const ValueKey('vocabulary-search-screen')),
+      const Offset(0, -600),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('result-routine')), findsOneWidget);
+    expect(find.byKey(const ValueKey('result-serendipity')), findsNothing);
+  });
 
   testWidgets('login validates inputs and toggles password visibility', (
     tester,

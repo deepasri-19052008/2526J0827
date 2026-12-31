@@ -32,4 +32,7 @@ prompt_14[RSHIFT];_add_pronounciation_audio_playback_with_play_and_pause_conte[B
 [UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][LSHIFT]Add_word_pronounciation
 [UP][UP][UP]
 prompt_15[RSHIFT];_create_topic_based_categories_such_as_daily_life,_education,_workplace,travel,technology_and_communication._update_readme.md
-[UP][UP]
+[UP][UP][UP]
+[UP][UP][UP][LEFT][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]vocabulary_topics
+[UP][UP][UP]
+prompt_16[RSHIFT];_create_beginer,_intermediate_and_advanced_vocabulart[BACKSPACE]y_learning_app[BACKSPACE][BACKSPACE][BACKSPACE]levels_with_suitable_words_for_eacg[BACKSPACE]h_words_[BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE][BACKSPACE]level.update_[CAPSLOCK]README[CAPSLOCK].m

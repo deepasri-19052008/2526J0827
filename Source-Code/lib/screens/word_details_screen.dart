@@ -14,6 +14,7 @@ class VocabularyWord {
     required this.synonyms,
     required this.antonyms,
     required this.topics,
+    required this.level,
   });
 
   final String word;
@@ -24,6 +25,7 @@ class VocabularyWord {
   final List<String> synonyms;
   final List<String> antonyms;
   final List<String> topics;
+  final String level;
 }
 
 class WordDetailsScreen extends StatefulWidget {
@@ -258,6 +260,14 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
                   for (final topic in widget.word.topics)
                     Chip(label: Text(topic)),
                 ],
+              ),
+            ),
+            _DetailsSection(
+              title: 'Learning level',
+              icon: Icons.signal_cellular_alt_rounded,
+              child: Chip(
+                key: const ValueKey('word-details-level'),
+                label: Text(widget.word.level),
               ),
             ),
           ],
