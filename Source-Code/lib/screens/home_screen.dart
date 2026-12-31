@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/auth_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
+import 'vocabulary_search_screen.dart';
 
 class WordivaHomeScreen extends StatefulWidget {
   const WordivaHomeScreen({
@@ -393,39 +394,7 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 
   Widget _buildExplorerPage(List<_LearningCategory> categories) {
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        children: [
-          Text('Explorer', style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            'Browse vocabulary collections',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          TextField(
-            key: const ValueKey('explorer-category-search'),
-            controller: _searchController,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              hintText: 'Search categories',
-              prefixIcon: Icon(Icons.search_rounded),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          if (categories.isEmpty)
-            _EmptySearchState(query: _searchController.text)
-          else
-            for (final category in categories) ...[
-              _CategoryCard(category: category),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-        ],
-      ),
-    );
+    return const VocabularySearchScreen();
   }
 
   Widget _buildSavedPage(ColorScheme colors) {

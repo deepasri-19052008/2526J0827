@@ -155,3 +155,11 @@ Signed-in users navigate through four persistent sections:
 
 The navigation is implemented with an `IndexedStack` and Material 3
 `NavigationBar` in `Source-Code/lib/screens/home_screen.dart`.
+
+## Vocabulary search
+
+The Explorer section includes instant vocabulary search. As the user types,
+matching words update immediately and are displayed with pronunciation, part of
+speech, and meaning. Suggestions appear for partial matches and can be selected
+with one tap. An empty-query view lists suggested and featured words, while an
+unmatched query shows a clear no-results state.

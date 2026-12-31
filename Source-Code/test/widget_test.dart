@@ -79,7 +79,25 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('nav-explorer')));
       await tester.pumpAndSettle();
-      expect(find.text('Browse vocabulary collections'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('vocabulary-search-screen')),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.byKey(const ValueKey('vocabulary-search-field')),
+        'eloquent',
+      );
+      await tester.pump();
+      expect(find.byKey(const ValueKey('result-eloquent')), findsOneWidget);
+      expect(find.byKey(const ValueKey('suggestion-eloquent')), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const ValueKey('vocabulary-search-field')),
+        'unknownword',
+      );
+      await tester.pump();
+      expect(find.text('No words found for "unknownword"'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('nav-saved')));
       await tester.pumpAndSettle();
