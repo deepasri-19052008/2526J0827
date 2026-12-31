@@ -1,20 +1,20 @@
-# Source-Code/
+# Wordiva Flutter app
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+The Wordiva Flutter application lives here. Run all `flutter` commands from this folder.
 
 ```powershell
-cd Source-Code
 flutter pub get
 flutter run -d chrome --web-port=8080
 flutter run            # Android device / emulator
-flutter build apk --release
+flutter analyze
+flutter test
 ```
 
-## Starting a new project here
+## Source layout
 
-If this folder is empty, scaffold the app in place:
-
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
+- `lib/main.dart` starts the app.
+- `lib/app.dart` defines the root Wordiva app widget.
+- `lib/screens/`, `lib/widgets/`, `lib/models/`, and `lib/services/` hold app code by responsibility.
+- `assets/` contains Flutter assets registered in `pubspec.yaml`.
+- `test/` contains widget and unit tests.
 
