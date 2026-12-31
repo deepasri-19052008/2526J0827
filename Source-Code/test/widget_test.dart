@@ -269,14 +269,35 @@ void main() {
       expect(find.text('Profile'), findsWidgets);
       expect(find.text('sam@example.com'), findsOneWidget);
       expect(
-        find.byKey(const ValueKey('open-learning-history')),
+        find.byKey(const ValueKey('profile-personal-information')),
         findsOneWidget,
       );
       expect(
-        find.byKey(const ValueKey('open-streak-achievements')),
+        find.byKey(const ValueKey('profile-stat-words')),
         findsOneWidget,
       );
-      await tester.tap(find.byKey(const ValueKey('open-streak-achievements')));
+      expect(
+        find.byKey(const ValueKey('profile-stat-quizzes')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('profile-achievements')),
+        findsOneWidget,
+      );
+      final openHistory = find.byKey(
+        const ValueKey('open-learning-history'),
+      );
+      final openAchievements = find.byKey(
+        const ValueKey('open-streak-achievements'),
+      );
+      await tester.drag(
+        find.byKey(const ValueKey('profile-content')),
+        const Offset(0, -600),
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(openAchievements);
+      expect(openAchievements, findsOneWidget);
+      await tester.tap(openAchievements);
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('streak-achievements-screen')),
@@ -285,9 +306,8 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.byKey(const ValueKey('open-learning-history')),
-      );
+      await tester.ensureVisible(openHistory);
+      await tester.tap(openHistory);
       await tester.pumpAndSettle();
       expect(
         find.byKey(const ValueKey('learning-history-screen')),

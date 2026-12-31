@@ -192,6 +192,14 @@ Signed-in users navigate through four persistent sections:
 The navigation is implemented with an `IndexedStack` and Material 3
 `NavigationBar` in `Source-Code/lib/screens/home_screen.dart`.
 
+## User profile
+
+The Profile section displays the learner’s account name and email, learning
+statistics for words learned, quizzes and daily challenges completed, and active
+learning days. It also highlights earned achievement badges and current and best
+streaks, with links to the detailed achievements and learning-history screens.
+Learning statistics and achievements use the account’s locally stored progress.
+
 ## Learning history
 
 The Profile section provides a dedicated learning-history screen. Learners can

@@ -768,13 +768,30 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 
   Widget _buildProfilePage(ColorScheme colors) {
+    final earnedBadges = kLearningBadges
+        .where((badge) => _learningProgress.isBadgeUnlocked(badge.id))
+        .toList();
+
     return SafeArea(
       child: ListView(
+        key: const ValueKey('profile-content'),
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          Text('Profile', style: Theme.of(context).textTheme.headlineMedium),
+          Text(
+            'Profile',
+            key: const ValueKey('profile-heading'),
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
           const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Personal information',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
           Card(
+            key: const ValueKey('profile-personal-information'),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Row(
@@ -796,16 +813,134 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                       children: [
                         Text(
                           _displayName,
+                          key: const ValueKey('profile-display-name'),
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           widget.user.email,
+                          key: const ValueKey('profile-email'),
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(color: colors.onSurfaceVariant),
                         ),
                       ],
                     ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            'Learning statistics',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final itemWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
+              final statistics = [
+                _ProfileStat(
+                  key: const ValueKey('profile-stat-words'),
+                  icon: Icons.menu_book_rounded,
+                  label: 'Words learned',
+                  value: '${_learningProgress.wordsLearned}',
+                  color: colors.primary,
+                  tint: colors.primaryContainer,
+                ),
+                _ProfileStat(
+                  key: const ValueKey('profile-stat-quizzes'),
+                  icon: Icons.quiz_rounded,
+                  label: 'Quizzes completed',
+                  value: '${_learningProgress.quizzesCompleted}',
+                  color: colors.tertiary,
+                  tint: colors.tertiaryContainer,
+                ),
+                _ProfileStat(
+                  key: const ValueKey('profile-stat-challenges'),
+                  icon: Icons.rocket_launch_rounded,
+                  label: 'Challenges completed',
+                  value: '${_learningProgress.challengesCompleted}',
+                  color: colors.secondary,
+                  tint: colors.secondaryContainer,
+                ),
+                _ProfileStat(
+                  key: const ValueKey('profile-stat-active-days'),
+                  icon: Icons.calendar_month_rounded,
+                  label: 'Active learning days',
+                  value: '${_learningProgress.activeDayCount}',
+                  color: const Color(0xFFB36B14),
+                  tint: const Color(0xFFFFEBD1),
+                ),
+              ];
+              return Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
+                children: [
+                  for (final statistic in statistics)
+                    SizedBox(width: itemWidth, child: statistic),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Card(
+            key: const ValueKey('profile-achievements'),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Achievements',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      Text(
+                        '${_learningProgress.unlockedBadgeCount} / ${kLearningBadges.length}',
+                        key: const ValueKey('profile-achievement-count'),
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: colors.primary,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    earnedBadges.isEmpty
+                        ? 'Keep learning to unlock your first badge.'
+                        : 'Recently earned badges',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  if (earnedBadges.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Wrap(
+                      key: const ValueKey('profile-earned-badges'),
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        for (final badge in earnedBadges.take(3))
+                          Chip(
+                            avatar: Icon(badge.icon, size: 18),
+                            label: Text(badge.title),
+                          ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    '${_learningProgress.currentStreak()} day current streak · '
+                    '${_learningProgress.bestStreak} day best streak',
+                    key: const ValueKey('profile-streak-summary'),
                   ),
                 ],
               ),
@@ -1056,6 +1191,68 @@ class _DailyWordCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProfileStat extends StatelessWidget {
+  const _ProfileStat({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.tint,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: tint,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+              child: Icon(icon, size: 21, color: color),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
