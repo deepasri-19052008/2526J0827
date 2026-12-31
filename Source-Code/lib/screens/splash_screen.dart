@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import '../widgets/wordiva_logo.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, required this.onFinished});
@@ -74,19 +73,16 @@ class _SplashScreenState extends State<SplashScreen>
                         scale: _logoScale.value,
                         child: child,
                       ),
-                      child: const WordivaLogo(size: 92, light: true),
+                      child: Image.asset(
+                        'assets/images/icon/IMG-20261221-WA0016.jpg',
+                        key: const ValueKey('wordiva-splash-logo'),
+                        width: 240,
+                        height: 240,
+                        fit: BoxFit.contain,
+                        semanticLabel: 'Wordiva logo',
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    Text(
-                      'Wordiva',
-                      style: Theme.of(context).textTheme.headlineLarge
-                          ?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -1,
-                          ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       'A little space for your next big idea.',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(

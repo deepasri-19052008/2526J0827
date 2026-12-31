@@ -68,11 +68,16 @@ introducing one-off dimensions or colors.
 
 ## Branded splash screen
 
-On launch, Wordiva displays a custom vector logo and wordmark on a deep teal
-gradient. A softly pulsing logo and indeterminate progress bar provide a brief
-loading animation, followed by a fade into the feature onboarding. The reusable
-logo lives in `Source-Code/lib/widgets/wordiva_logo.dart`; the splash screen
-and its transition are in `Source-Code/lib/screens/splash_screen.dart`.
+On launch, Wordiva displays the supplied brand artwork on a deep teal gradient.
+The image pulses above the loading indicator before the app continues to feature
+onboarding. The same artwork is used to generate the Android and web launcher
+icons. Its source is
+`Source-Code/assets/images/icon/IMG-20261221-WA0016.jpg`; icon generation is
+configured in `Source-Code/pubspec.yaml`. The animated splash is implemented in
+`Source-Code/lib/screens/splash_screen.dart`.
+
+To regenerate platform icons after changing the source artwork, run
+`dart run flutter_launcher_icons` from `Source-Code/`.
 
 ## Feature onboarding
 

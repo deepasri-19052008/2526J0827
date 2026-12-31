@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "Wordiva",
+    "short_name": "Wordiva",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#060B2F",
+    "theme_color": "#176B5B",
+    "description": "Wordiva vocabulary learning app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -197,6 +197,7 @@ void main() {
         find.text('A little space for your next big idea.'),
         findsOneWidget,
       );
+      expect(find.byKey(const ValueKey('wordiva-splash-logo')), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 2300));
       await tester.pumpAndSettle();
       expect(find.text('Make a little room for wonder'), findsOneWidget);
