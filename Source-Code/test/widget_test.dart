@@ -93,7 +93,11 @@ void main() {
       expect(find.byKey(const ValueKey('result-eloquent')), findsOneWidget);
       expect(find.byKey(const ValueKey('suggestion-eloquent')), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('open-details-eloquent')));
+      final eloquentResult = find.byKey(
+        const ValueKey('open-details-eloquent'),
+      );
+      await tester.ensureVisible(eloquentResult);
+      await tester.tap(eloquentResult);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('word-details-screen')), findsOneWidget);
       expect(find.byKey(const ValueKey('word-details-name')), findsOneWidget);
@@ -146,6 +150,19 @@ void main() {
       );
       await tester.pump();
       expect(find.text('No words found for "unknownword"'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('clear-vocabulary-search')));
+      await tester.pumpAndSettle();
+      final travelTopic = find.byKey(const ValueKey('topic-travel'));
+      await tester.ensureVisible(travelTopic);
+      await tester.tap(travelTopic);
+      await tester.pumpAndSettle();
+      await tester.drag(
+        find.byKey(const ValueKey('vocabulary-search-screen')),
+        const Offset(0, -400),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('result-serendipity')), findsOneWidget);
+      expect(find.byKey(const ValueKey('result-eloquent')), findsNothing);
 
       await tester.tap(find.byKey(const ValueKey('nav-saved')));
       await tester.pumpAndSettle();

@@ -13,6 +13,7 @@ class VocabularyWord {
     required this.example,
     required this.synonyms,
     required this.antonyms,
+    required this.topics,
   });
 
   final String word;
@@ -22,6 +23,7 @@ class VocabularyWord {
   final String example;
   final List<String> synonyms;
   final List<String> antonyms;
+  final List<String> topics;
 }
 
 class WordDetailsScreen extends StatefulWidget {
@@ -242,6 +244,19 @@ class _WordDetailsScreenState extends State<WordDetailsScreen> {
                 children: [
                   for (final antonym in widget.word.antonyms)
                     Chip(label: Text(antonym)),
+                ],
+              ),
+            ),
+            _DetailsSection(
+              title: 'Topic categories',
+              icon: Icons.local_offer_outlined,
+              child: Wrap(
+                key: const ValueKey('word-details-topics'),
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final topic in widget.word.topics)
+                    Chip(label: Text(topic)),
                 ],
               ),
             ),

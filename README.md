@@ -178,3 +178,11 @@ the same vocabulary data model in
 The pronunciation area also provides play and pause controls. Wordiva uses the
 device's English text-to-speech voice to speak each word at a learner-friendly
 pace; available voice quality depends on the platform's installed speech engine.
+
+## Topic-based vocabulary
+
+Explorer offers selectable vocabulary topics for **Daily life**, **Education**,
+**Workplace**, **Travel**, **Technology**, and **Communication**. Choosing a
+topic filters suggestions and matching word results to vocabulary tagged for
+that subject; **All topics** restores the full collection. Word details also
+show the topics associated with each entry.

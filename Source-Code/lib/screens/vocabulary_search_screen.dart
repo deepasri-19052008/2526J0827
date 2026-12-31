@@ -10,6 +10,15 @@ class VocabularySearchScreen extends StatefulWidget {
 }
 
 class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
+  static const _topics = [
+    'Daily life',
+    'Education',
+    'Workplace',
+    'Travel',
+    'Technology',
+    'Communication',
+  ];
+
   static const _vocabulary = [
     VocabularyWord(
       word: 'serendipity',
@@ -19,6 +28,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       example: 'Finding that little cafe by chance was pure serendipity.',
       synonyms: ['chance', 'luck', 'discovery'],
       antonyms: ['misfortune', 'design'],
+      topics: ['Daily life', 'Travel'],
     ),
     VocabularyWord(
       word: 'resilient',
@@ -28,6 +38,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       example: 'She stayed resilient and kept practicing after the setback.',
       synonyms: ['adaptable', 'strong', 'durable'],
       antonyms: ['fragile', 'weak', 'vulnerable'],
+      topics: ['Daily life', 'Education', 'Workplace'],
     ),
     VocabularyWord(
       word: 'eloquent',
@@ -37,6 +48,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       example: 'He gave an eloquent thank-you speech at dinner.',
       synonyms: ['articulate', 'expressive', 'persuasive'],
       antonyms: ['inarticulate', 'tongue-tied', 'vague'],
+      topics: ['Education', 'Workplace', 'Communication'],
     ),
     VocabularyWord(
       word: 'luminous',
@@ -46,6 +58,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       example: 'The luminous screen was easy to read in the dark.',
       synonyms: ['radiant', 'bright', 'glowing'],
       antonyms: ['dim', 'dark', 'dull'],
+      topics: ['Technology'],
     ),
     VocabularyWord(
       word: 'meticulous',
@@ -55,6 +68,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       example: 'Maya is meticulous when checking her grocery list.',
       synonyms: ['precise', 'careful', 'thorough'],
       antonyms: ['careless', 'negligent', 'sloppy'],
+      topics: ['Education', 'Workplace'],
     ),
     VocabularyWord(
       word: 'curiosity',
@@ -64,6 +78,7 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       example: 'My curiosity made me ask how the recipe worked.',
       synonyms: ['interest', 'inquisitiveness', 'wonder'],
       antonyms: ['indifference', 'apathy', 'disinterest'],
+      topics: ['Daily life', 'Education', 'Technology'],
     ),
     VocabularyWord(
       word: 'tranquil',
@@ -73,17 +88,87 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       example: 'We enjoyed a tranquil walk through the park.',
       synonyms: ['peaceful', 'serene', 'still'],
       antonyms: ['chaotic', 'agitated', 'turbulent'],
+      topics: ['Daily life', 'Travel'],
+    ),
+    VocabularyWord(
+      word: 'routine',
+      pronunciation: '/ruːˈtiːn/',
+      partOfSpeech: 'noun',
+      meaning: 'A regular way of doing things in everyday life.',
+      example: 'A short morning routine helps me start the day calmly.',
+      synonyms: ['habit', 'custom', 'practice'],
+      antonyms: ['change', 'variation', 'disorder'],
+      topics: ['Daily life'],
+    ),
+    VocabularyWord(
+      word: 'curious',
+      pronunciation: '/ˈkjʊə.ri.əs/',
+      partOfSpeech: 'adjective',
+      meaning: 'Eager to learn or know about something.',
+      example: 'The students were curious about how plants grow.',
+      synonyms: ['inquisitive', 'interested', 'questioning'],
+      antonyms: ['indifferent', 'uninterested', 'incurious'],
+      topics: ['Education'],
+    ),
+    VocabularyWord(
+      word: 'collaborate',
+      pronunciation: '/kəˈlæb.ə.reɪt/',
+      partOfSpeech: 'verb',
+      meaning: 'To work together with others toward a shared goal.',
+      example: 'Our team will collaborate on the new project this week.',
+      synonyms: ['cooperate', 'team up', 'partner'],
+      antonyms: ['compete', 'oppose', 'work alone'],
+      topics: ['Workplace'],
+    ),
+    VocabularyWord(
+      word: 'itinerary',
+      pronunciation: '/aɪˈtɪn.ər.ər.i/',
+      partOfSpeech: 'noun',
+      meaning: 'A plan or list of places to visit on a journey.',
+      example: 'I added the museum to our weekend travel itinerary.',
+      synonyms: ['schedule', 'route', 'travel plan'],
+      antonyms: ['improvisation', 'spontaneity'],
+      topics: ['Travel'],
+    ),
+    VocabularyWord(
+      word: 'interface',
+      pronunciation: '/ˈɪn.tə.feɪs/',
+      partOfSpeech: 'noun',
+      meaning:
+          'The part of a digital product a person uses to interact with it.',
+      example: 'The app has a simple interface that is easy to navigate.',
+      synonyms: ['dashboard', 'screen', 'user controls'],
+      antonyms: ['back end', 'internal system'],
+      topics: ['Technology'],
+    ),
+    VocabularyWord(
+      word: 'clarify',
+      pronunciation: '/ˈklær.ɪ.faɪ/',
+      partOfSpeech: 'verb',
+      meaning: 'To make something easier to understand.',
+      example: 'Could you clarify the meeting time in your message?',
+      synonyms: ['explain', 'make clear', 'spell out'],
+      antonyms: ['confuse', 'obscure', 'complicate'],
+      topics: ['Communication'],
     ),
   ];
 
   final _searchController = TextEditingController();
   String _query = '';
+  String? _selectedTopic;
+
+  List<VocabularyWord> get _topicWords {
+    final topic = _selectedTopic;
+    if (topic == null) return _vocabulary;
+    return _vocabulary.where((item) => item.topics.contains(topic)).toList();
+  }
 
   List<VocabularyWord> get _suggestions {
+    final words = _topicWords;
     if (_query.isEmpty) {
-      return _vocabulary.take(4).toList();
+      return words.take(4).toList();
     }
-    return _vocabulary
+    return words
         .where(
           (item) =>
               item.word.toLowerCase().startsWith(_query) ||
@@ -94,8 +179,9 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
   }
 
   List<VocabularyWord> get _matches {
-    if (_query.isEmpty) return _vocabulary;
-    return _vocabulary
+    final words = _topicWords;
+    if (_query.isEmpty) return words;
+    return words
         .where(
           (item) =>
               item.word.toLowerCase().contains(_query) ||
@@ -155,6 +241,37 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                       },
                       icon: const Icon(Icons.close_rounded),
                     ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Explore by topic',
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            key: const ValueKey('vocabulary-topic-categories'),
+            height: 42,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                ChoiceChip(
+                  key: const ValueKey('topic-all'),
+                  label: const Text('All topics'),
+                  selected: _selectedTopic == null,
+                  onSelected: (_) => setState(() => _selectedTopic = null),
+                ),
+                for (final topic in _topics)
+                  ChoiceChip(
+                    key: ValueKey(
+                      'topic-${topic.toLowerCase().replaceAll(' ', '-')}',
+                    ),
+                    label: Text(topic),
+                    selected: _selectedTopic == topic,
+                    onSelected: (_) => setState(() => _selectedTopic = topic),
+                  ),
+              ],
             ),
           ),
           const SizedBox(height: 24),
