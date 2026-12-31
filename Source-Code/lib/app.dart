@@ -5,13 +5,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'auth_gate.dart';
 import 'services/auth_repository.dart';
+import 'services/local_auth_repository.dart';
 import 'theme/app_theme.dart';
 
 class WordivaApp extends StatefulWidget {
-  const WordivaApp({super.key, this.authRepository, this.firebaseErrorCode});
+  const WordivaApp({super.key, this.authRepository});
 
   final AuthRepository? authRepository;
-  final String? firebaseErrorCode;
 
   @override
   State<WordivaApp> createState() => _WordivaAppState();
@@ -29,6 +29,10 @@ class _WordivaAppState extends State<WordivaApp> {
   bool _soundEnabled = true;
   double _soundVolume = 1;
   String? _settingsError;
+  final AuthRepository _localAuthRepository = LocalAuthRepository();
+
+  AuthRepository get _authRepository =>
+      widget.authRepository ?? _localAuthRepository;
 
   @override
   void initState() {
@@ -133,20 +137,18 @@ class _WordivaAppState extends State<WordivaApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
-      home: widget.authRepository == null
-          ? FirebaseSetupScreen(errorCode: widget.firebaseErrorCode)
-          : AuthGate(
-              authRepository: widget.authRepository!,
-              themeMode: _themeMode,
-              notificationsEnabled: _notificationsEnabled,
-              soundEnabled: _soundEnabled,
-              soundVolume: _soundVolume,
-              settingsError: _settingsError,
-              onThemeModeChanged: _setThemeMode,
-              onNotificationsChanged: _setNotificationsEnabled,
-              onSoundChanged: _setSoundEnabled,
-              onSoundVolumeChanged: _setSoundVolume,
-            ),
+      home: AuthGate(
+        authRepository: _authRepository,
+        themeMode: _themeMode,
+        notificationsEnabled: _notificationsEnabled,
+        soundEnabled: _soundEnabled,
+        soundVolume: _soundVolume,
+        settingsError: _settingsError,
+        onThemeModeChanged: _setThemeMode,
+        onNotificationsChanged: _setNotificationsEnabled,
+        onSoundChanged: _setSoundEnabled,
+        onSoundVolumeChanged: _setSoundVolume,
+      ),
     );
   }
 }

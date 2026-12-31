@@ -51,6 +51,24 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  Future<void> _continueAsGuest() async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+    try {
+      await widget.authRepository.signIn(
+        email: AuthRepository.guestEmail,
+        password: 'guest',
+      );
+    } on AuthFailure catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -183,8 +201,17 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
+                  Center(
+                    child: OutlinedButton.icon(
+                      key: const ValueKey('continue-as-guest'),
+                      onPressed: _isSubmitting ? null : _continueAsGuest,
+                      icon: const Icon(Icons.person_outline_rounded),
+                      label: const Text('Continue as guest'),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Your account is secured with Firebase Authentication.',
+                    'Accounts are stored locally on this device.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: colors.onSurfaceVariant),

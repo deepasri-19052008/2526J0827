@@ -16,6 +16,8 @@ class AuthFailure implements Exception {
 }
 
 abstract interface class AuthRepository {
+  static const guestEmail = 'guest@wordiva.local';
+
   Stream<AuthUser?> get authStateChanges;
 
   Future<void> signIn({required String email, required String password});

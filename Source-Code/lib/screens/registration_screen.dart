@@ -246,7 +246,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Your account is secured with Firebase Authentication.',
+                    'Your account is stored locally on this device.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall
                         ?.copyWith(color: colors.onSurfaceVariant),

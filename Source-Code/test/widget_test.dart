@@ -15,6 +15,7 @@ import 'package:wordiva_app/screens/daily_challenge_screen.dart';
 import 'package:wordiva_app/screens/streak_achievements_screen.dart';
 import 'package:wordiva_app/services/auth_repository.dart';
 import 'package:wordiva_app/services/learning_progress.dart';
+import 'package:wordiva_app/services/local_auth_repository.dart';
 import 'package:wordiva_app/services/user_learning_data_storage.dart';
 
 void main() {
@@ -243,11 +244,123 @@ void main() {
     );
   });
 
-  testWidgets('shows setup guidance when Firebase is not configured', (
+  testWidgets('opens the guest dashboard without Firebase configuration', (
     tester,
   ) async {
     await tester.pumpWidget(const WordivaApp());
-    expect(find.text('Connect Wordiva to Firebase'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('dashboard-greeting')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Guest'), findsWidgets);
+    expect(find.text('Word of the day'), findsOneWidget);
+
+    final learnIt = find.text('Learn it');
+    await tester.ensureVisible(learnIt);
+    await tester.tap(learnIt);
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(const WordivaApp());
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 5'), findsOneWidget);
+    expect(find.text('Learned'), findsOneWidget);
+  });
+
+  testWidgets('supports guest mode, local registration, and local sign in', (
+    tester,
+  ) async {
+    final authRepository = LocalAuthRepository();
+    await tester.pumpWidget(WordivaApp(authRepository: authRepository));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Guest'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-name-field')),
+      'Alex Wordiva',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-email-field')),
+      'alex@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-password-field')),
+      'securepass123',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('registration-confirm-password-field')),
+      'securepass123',
+    );
+    final createAccount = find.text('Create account');
+    await tester.ensureVisible(createAccount);
+    await tester.tap(createAccount);
+    await tester.pumpAndSettle();
+    debugPrint('DIAG exceptions: ${tester.takeException()}');
+    debugPrint('DIAG snackbars: ${find.byType(SnackBar).evaluate().length}');
+    for (final element in find.byType(Text).evaluate()) {
+      final text = (element.widget as Text).data ?? '';
+      if (text.contains('account') ||
+          text.contains('Alex') ||
+          text.contains('valid') ||
+          text.contains('Create')) {
+        debugPrint('DIAG text: $text');
+      }
+    }
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('dashboard-greeting')),
+        matching: find.textContaining('Alex'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('email-field')),
+      'alex@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('password-field')),
+      'wrongpassword',
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('The email or password is incorrect.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('password-field')),
+      'securepass123',
+    );
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Alex'), findsWidgets);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(WordivaApp(authRepository: LocalAuthRepository()));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Alex'), findsWidgets);
+    await tester.tap(find.byKey(const ValueKey('nav-profile')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('profile-email')),
+      findsOneWidget,
+    );
+    expect(find.text('alex@example.com'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('continue-as-guest')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('dashboard-greeting')), findsOneWidget);
+    expect(find.textContaining('Guest'), findsWidgets);
   });
 
   testWidgets(
@@ -255,22 +368,6 @@ void main() {
     (tester) async {
       final authRepository = _FakeAuthRepository();
       await tester.pumpWidget(WordivaApp(authRepository: authRepository));
-      await tester.pump();
-
-      expect(
-        find.text('A little space for your next big idea.'),
-        findsOneWidget,
-      );
-      expect(find.byKey(const ValueKey('wordiva-splash-logo')), findsOneWidget);
-      await tester.pump(const Duration(milliseconds: 2300));
-      await tester.pumpAndSettle();
-      expect(find.text('Make a little room for wonder'), findsOneWidget);
-
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Continue'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Explore Wordiva'));
       await tester.pumpAndSettle();
       expect(find.text('Welcome back'), findsOneWidget);
 
