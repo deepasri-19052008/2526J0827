@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'word_details_screen.dart';
 import 'vocabulary_flashcards_screen.dart';
+import 'vocabulary_quiz_screen.dart';
 
 class VocabularySearchScreen extends StatefulWidget {
   const VocabularySearchScreen({
@@ -47,7 +48,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/rɪˈzɪl.i.ənt/',
       partOfSpeech: 'adjective',
       meaning: 'Able to recover quickly after difficulties or change.',
-      easyExplanation: 'You are resilient when you bounce back after something hard.',
+      easyExplanation:
+          'You are resilient when you bounce back after something hard.',
       example: 'She stayed resilient and kept practicing after the setback.',
       synonyms: ['adaptable', 'strong', 'durable'],
       antonyms: ['fragile', 'weak', 'vulnerable'],
@@ -59,7 +61,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˈel.ə.kwənt/',
       partOfSpeech: 'adjective',
       meaning: 'Fluent or persuasive in speaking or writing.',
-      easyExplanation: 'Someone who uses words clearly and strongly to make a point.',
+      easyExplanation:
+          'Someone who uses words clearly and strongly to make a point.',
       example: 'He gave an eloquent thank-you speech at dinner.',
       synonyms: ['articulate', 'expressive', 'persuasive'],
       antonyms: ['inarticulate', 'tongue-tied', 'vague'],
@@ -71,7 +74,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˈluː.mɪ.nəs/',
       partOfSpeech: 'adjective',
       meaning: 'Giving off light or appearing bright and clear.',
-      easyExplanation: 'Something that shines or glows, or stands out very clearly.',
+      easyExplanation:
+          'Something that shines or glows, or stands out very clearly.',
       example: 'The luminous screen was easy to read in the dark.',
       synonyms: ['radiant', 'bright', 'glowing'],
       antonyms: ['dim', 'dark', 'dull'],
@@ -83,7 +87,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/məˈtɪk.jə.ləs/',
       partOfSpeech: 'adjective',
       meaning: 'Very careful about small details and accuracy.',
-      easyExplanation: 'You pay close attention so even the tiny details are correct.',
+      easyExplanation:
+          'You pay close attention so even the tiny details are correct.',
       example: 'Maya is meticulous when checking her grocery list.',
       synonyms: ['precise', 'careful', 'thorough'],
       antonyms: ['careless', 'negligent', 'sloppy'],
@@ -95,7 +100,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˌkjʊə.riˈɒs.ə.ti/',
       partOfSpeech: 'noun',
       meaning: 'A strong desire to know or learn something.',
-      easyExplanation: 'Curiosity is the feeling that makes you want to ask and explore.',
+      easyExplanation:
+          'Curiosity is the feeling that makes you want to ask and explore.',
       example: 'My curiosity made me ask how the recipe worked.',
       synonyms: ['interest', 'inquisitiveness', 'wonder'],
       antonyms: ['indifference', 'apathy', 'disinterest'],
@@ -119,7 +125,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ruːˈtiːn/',
       partOfSpeech: 'noun',
       meaning: 'A regular way of doing things in everyday life.',
-      easyExplanation: 'A simple set of actions you repeat at about the same time.',
+      easyExplanation:
+          'A simple set of actions you repeat at about the same time.',
       example: 'A short morning routine helps me start the day calmly.',
       synonyms: ['habit', 'custom', 'practice'],
       antonyms: ['change', 'variation', 'disorder'],
@@ -168,7 +175,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       partOfSpeech: 'noun',
       meaning:
           'The part of a digital product a person uses to interact with it.',
-      easyExplanation: 'The buttons, screens, and menus you use to control an app.',
+      easyExplanation:
+          'The buttons, screens, and menus you use to control an app.',
       example: 'The app has a simple interface that is easy to navigate.',
       synonyms: ['dashboard', 'screen', 'user controls'],
       antonyms: ['back end', 'internal system'],
@@ -180,7 +188,8 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
       pronunciation: '/ˈklær.ɪ.faɪ/',
       partOfSpeech: 'verb',
       meaning: 'To make something easier to understand.',
-      easyExplanation: 'You clarify something by explaining it so the meaning is clear.',
+      easyExplanation:
+          'You clarify something by explaining it so the meaning is clear.',
       example: 'Could you clarify the meeting time in your message?',
       synonyms: ['explain', 'make clear', 'spell out'],
       antonyms: ['confuse', 'obscure', 'complicate'],
@@ -257,6 +266,23 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                   'Vocabulary search',
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
+              ),
+              IconButton(
+                key: const ValueKey('open-vocabulary-quiz'),
+                tooltip: 'Start vocabulary quiz',
+                onPressed: matches.isEmpty
+                    ? null
+                    : () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => VocabularyQuizScreen(
+                              questions: matches,
+                              answerPool: _vocabulary,
+                            ),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.quiz_outlined),
               ),
               IconButton(
                 key: const ValueKey('open-vocabulary-flashcards'),
@@ -432,8 +458,9 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                       MaterialPageRoute<void>(
                         builder: (_) => WordDetailsScreen(
                           word: match,
-                          isBookmarked:
-                              widget.bookmarkedWords.contains(match.word),
+                          isBookmarked: widget.bookmarkedWords.contains(
+                            match.word,
+                          ),
                           onBookmarkToggle: widget.onBookmarkToggle,
                         ),
                       ),

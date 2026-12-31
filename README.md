@@ -173,6 +173,13 @@ front and flips with a 3D animation to reveal its meaning and easy explanation.
 Learners can tap the card or the flip control, move between cards, and follow
 their position in the deck.
 
+## Multiple-choice vocabulary quiz
+
+Explorer also provides a multiple-choice quiz based on the current matching
+words. Each question offers four meaning choices, validates the selected answer,
+and immediately highlights the correct choice with feedback. Learners can move
+through the questions, see their final score, and restart the quiz.
+
 ## Word details
 
 Selecting a matching vocabulary word opens a dedicated details screen. It

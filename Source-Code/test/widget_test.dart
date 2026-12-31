@@ -99,9 +99,7 @@ void main() {
       expect(find.byKey(const ValueKey('result-eloquent')), findsOneWidget);
       expect(find.byKey(const ValueKey('suggestion-eloquent')), findsOneWidget);
 
-      final eloquentBookmark = find.byKey(
-        const ValueKey('bookmark-eloquent'),
-      );
+      final eloquentBookmark = find.byKey(const ValueKey('bookmark-eloquent'));
       await tester.ensureVisible(eloquentBookmark);
       await tester.tap(eloquentBookmark);
       await tester.pumpAndSettle();
@@ -210,9 +208,7 @@ void main() {
       );
       await tester.tap(find.byKey(const ValueKey('clear-saved-words-search')));
       await tester.pumpAndSettle();
-      final savedEloquent = find.byKey(
-        const ValueKey('saved-word-eloquent'),
-      );
+      final savedEloquent = find.byKey(const ValueKey('saved-word-eloquent'));
       await tester.ensureVisible(savedEloquent);
       await tester.tap(savedEloquent);
       await tester.pumpAndSettle();
@@ -242,9 +238,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: VocabularySearchScreen()),
-      ),
+      const MaterialApp(home: Scaffold(body: VocabularySearchScreen())),
     );
 
     final flashcardsButton = find.byKey(
@@ -262,7 +256,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('flashcard-meaning')), findsOneWidget);
     expect(
-      find.text('The joy of finding something lovely when you are not looking.'),
+      find.text(
+        'The joy of finding something lovely when you are not looking.',
+      ),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('flashcard-next')));
@@ -276,6 +272,46 @@ void main() {
       find.byKey(const ValueKey('vocabulary-search-screen')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('quiz validates answers and shows immediate feedback', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: VocabularySearchScreen())),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('vocabulary-search-field')),
+      'serendipity',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-vocabulary-quiz')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('What does “serendipity” mean?'), findsOneWidget);
+    expect(find.byType(OutlinedButton), findsNWidgets(4));
+    await tester.tap(find.byKey(const ValueKey('quiz-option-1')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Not quite.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('quiz-incorrect')), findsOneWidget);
+    expect(find.byKey(const ValueKey('quiz-correct')), findsOneWidget);
+    await tester.drag(
+      find.byKey(const ValueKey('quiz-question-content')),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+    final nextQuestion = find.byKey(const ValueKey('quiz-next'));
+    expect(nextQuestion, findsOneWidget);
+
+    await tester.tap(nextQuestion);
+    await tester.pumpAndSettle();
+    expect(find.text('Quiz complete'), findsOneWidget);
+    expect(find.text('You got 0 out of 1 correct.'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('quiz-restart')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('quiz-option-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Correct!'), findsOneWidget);
   });
 
   testWidgets('learning level filters vocabulary by difficulty', (
