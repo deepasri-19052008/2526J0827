@@ -150,7 +150,7 @@ Signed-in users navigate through four persistent sections:
 |---|---|
 | **Home** | Daily word, learning progress, and category overview |
 | **Explorer** | Searchable vocabulary category browser |
-| **Saved** | Bookmarked vocabulary and the daily word when marked learned |
+| **Saved** | Searchable bookmarks and the daily word when marked learned |
 | **Profile** | User details, learning streak, and sign-out action |
 
 The navigation is implemented with an `IndexedStack` and Material 3
@@ -184,10 +184,11 @@ pace; available voice quality depends on the platform's installed speech engine.
 ## Bookmarks
 
 Learners can save a favorite from an Explorer result or its word-details screen.
-The Saved section lists bookmarked words with their meanings, supports opening
-their full details, and provides a remove control. Bookmarks update immediately
-across Explorer, details, and Saved, and currently last only for the active app
-session.
+The Saved section lets learners search bookmarked words by word, meaning, easy
+explanation, example, part of speech, or synonym. Each result shows its meaning,
+opens the full word details when selected, and provides a remove control.
+Bookmarks update immediately across Explorer, details, and Saved, and currently
+last only for the active app session.
 
 ## Topic-based vocabulary
 

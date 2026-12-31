@@ -196,6 +196,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('nav-saved')), findsOneWidget);
       expect(find.byKey(const ValueKey('saved-word-eloquent')), findsOneWidget);
+      final savedWordsSearch = find.byKey(
+        const ValueKey('saved-words-search-field'),
+      );
+      await tester.enterText(savedWordsSearch, 'fluent');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('saved-word-eloquent')), findsOneWidget);
+      await tester.enterText(savedWordsSearch, 'not-a-saved-word');
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('saved-words-no-results')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('clear-saved-words-search')));
+      await tester.pumpAndSettle();
+      final savedEloquent = find.byKey(
+        const ValueKey('saved-word-eloquent'),
+      );
+      await tester.ensureVisible(savedEloquent);
+      await tester.tap(savedEloquent);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('word-details-screen')), findsOneWidget);
+      expect(find.text('eloquent'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('remove-bookmark-eloquent')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('saved-word-eloquent')), findsNothing);

@@ -109,9 +109,11 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   ];
 
   final _searchController = TextEditingController();
+  final _savedSearchController = TextEditingController();
   bool _isSigningOut = false;
   bool _dailyWordLearned = false;
   final Map<String, VocabularyWord> _bookmarkedWords = {};
+  String _savedQuery = '';
   int _selectedIndex = 0;
 
   int get _wordsLearned => _dailyWordLearned ? 1 : 0;
@@ -181,6 +183,7 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _savedSearchController.dispose();
     super.dispose();
   }
 
@@ -413,18 +416,51 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 
   Widget _buildSavedPage(ColorScheme colors) {
+    final query = _savedQuery.trim().toLowerCase();
+    final savedWords = _bookmarkedWords.values.where((word) {
+      if (query.isEmpty) return true;
+      return word.word.toLowerCase().contains(query) ||
+          word.meaning.toLowerCase().contains(query) ||
+          word.easyExplanation.toLowerCase().contains(query) ||
+          word.example.toLowerCase().contains(query) ||
+          word.partOfSpeech.toLowerCase().contains(query) ||
+          word.synonyms.any((synonym) => synonym.toLowerCase().contains(query));
+    }).toList();
+
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
-          Text('Saved', style: Theme.of(context).textTheme.headlineMedium),
+          Text('Saved words', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Your saved words and collections',
+            'Your bookmarked words, ready to revisit',
             style: Theme.of(context).textTheme.bodyLarge
                 ?.copyWith(color: colors.onSurfaceVariant),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
+          TextField(
+            key: const ValueKey('saved-words-search-field'),
+            controller: _savedSearchController,
+            onChanged: (value) => setState(() => _savedQuery = value),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: 'Search saved words or meanings',
+              prefixIcon: const Icon(Icons.search_rounded),
+              suffixIcon: _savedQuery.isEmpty
+                  ? null
+                  : IconButton(
+                      key: const ValueKey('clear-saved-words-search'),
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _savedSearchController.clear();
+                        setState(() => _savedQuery = '');
+                      },
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           if (_dailyWordLearned)
             Card(
               child: ListTile(
@@ -434,7 +470,9 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                 trailing: const Icon(Icons.check_circle_rounded),
               ),
             ),
-          if (_bookmarkedWords.isEmpty && !_dailyWordLearned)
+          if (_bookmarkedWords.isEmpty &&
+              !_dailyWordLearned &&
+              _savedQuery.trim().isEmpty)
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.xl),
@@ -461,7 +499,18 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                 ),
               ),
             ),
-          for (final word in _bookmarkedWords.values)
+          if (savedWords.isEmpty && query.isNotEmpty)
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Text(
+                  'No saved words match "$_savedQuery".',
+                  key: const ValueKey('saved-words-no-results'),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          for (final word in savedWords)
             Card(
               key: ValueKey('saved-word-${word.word}'),
               child: ListTile(
