@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/user_learning_data.dart';
 import 'word_details_screen.dart';
 
 class LearningHistoryScreen extends StatefulWidget {
@@ -21,16 +22,6 @@ class LearningHistoryScreen extends StatefulWidget {
   @override
   State<LearningHistoryScreen> createState() =>
       _LearningHistoryScreenState();
-}
-
-class LearningActivity {
-  const LearningActivity({
-    required this.title,
-    required this.detail,
-  });
-
-  final String title;
-  final String detail;
 }
 
 class _LearningHistoryScreenState extends State<LearningHistoryScreen> {

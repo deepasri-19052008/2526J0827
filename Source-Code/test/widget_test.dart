@@ -3,7 +3,10 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wordiva_app/app.dart';
+import 'package:wordiva_app/models/user_learning_data.dart';
+import 'package:wordiva_app/models/vocabulary_word.dart';
 import 'package:wordiva_app/screens/login_screen.dart';
 import 'package:wordiva_app/screens/registration_screen.dart';
 import 'package:wordiva_app/screens/settings_screen.dart';
@@ -12,8 +15,122 @@ import 'package:wordiva_app/screens/daily_challenge_screen.dart';
 import 'package:wordiva_app/screens/streak_achievements_screen.dart';
 import 'package:wordiva_app/services/auth_repository.dart';
 import 'package:wordiva_app/services/learning_progress.dart';
+import 'package:wordiva_app/services/user_learning_data_storage.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
+  testWidgets('bookmarks, history, progress, and preferences survive restart', (
+    tester,
+  ) async {
+    const userId = 'restart-user';
+    const word = VocabularyWord(
+      word: 'eloquent',
+      pronunciation: '/ˈel.ə.kwənt/',
+      partOfSpeech: 'adjective',
+      meaning: 'Fluent or persuasive in speaking or writing.',
+      easyExplanation: 'Uses words clearly and strongly.',
+      example: 'She gave an eloquent speech.',
+      synonyms: ['articulate'],
+      antonyms: ['inarticulate'],
+      topics: ['Communication'],
+      level: 'Advanced',
+    );
+    final today = formatLearningDay(DateTime.now());
+    await UserLearningDataStorage.save(
+      userId,
+      UserLearningData(
+        bookmarkedWords: {'eloquent': word},
+        learnedWords: const {'serendipity'},
+        completedActivities: [
+          LearningActivity(
+            title: 'Vocabulary quiz',
+            detail: '3 out of 4 correct',
+            day: today,
+          ),
+        ],
+        completedQuizzes: 1,
+        quizCorrect: 3,
+        quizAttempted: 4,
+        lastQuizCompletedDay: today,
+      ),
+    );
+    final progress = const LearningProgress().record(const [
+      LearningEvent.quizCompleted,
+    ]);
+    await LearningProgressStorage.save(userId, progress.progress);
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString('wordiva_theme_mode', 'dark');
+    await preferences.setBool('wordiva_notifications_enabled', false);
+    await preferences.setBool('wordiva_sound_enabled', false);
+    await preferences.setDouble('wordiva_sound_volume', 0.4);
+
+    final authRepository = _FakeAuthRepository()
+      ..user = const AuthUser(id: userId, email: 'learner@example.com');
+    await tester.pumpWidget(WordivaApp(authRepository: authRepository));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(WordivaApp(authRepository: authRepository));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+      ThemeMode.dark,
+    );
+    await tester.tap(find.byKey(const ValueKey('nav-saved')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('saved-word-eloquent')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('nav-profile')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('profile-stat-quizzes')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+    await tester.drag(
+      find.byKey(const ValueKey('profile-content')),
+      const Offset(0, -700),
+    );
+    await tester.pumpAndSettle();
+    final settings = find.byKey(const ValueKey('open-settings'));
+    await tester.ensureVisible(settings);
+    await tester.tap(settings);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.byKey(const ValueKey('settings-notifications-toggle')),
+          )
+          .value,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<SwitchListTile>(
+            find.byKey(const ValueKey('settings-sound-toggle')),
+          )
+          .value,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<Slider>(find.byKey(const ValueKey('settings-sound-volume')))
+          .value,
+      0.4,
+    );
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    final history = find.byKey(const ValueKey('open-learning-history'));
+    await tester.ensureVisible(history);
+    await tester.tap(history);
+    await tester.pumpAndSettle();
+    expect(find.text('serendipity'), findsOneWidget);
+    expect(find.text('3 out of 4 correct'), findsOneWidget);
+  });
+
   testWidgets('settings exposes theme, reminder, and sound controls', (
     tester,
   ) async {

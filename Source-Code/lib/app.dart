@@ -40,6 +40,7 @@ class _WordivaAppState extends State<WordivaApp> {
     try {
       final preferences = await SharedPreferences.getInstance();
       final mode = preferences.getString(_themeModeKey);
+      if (!mounted) return;
       setState(() {
         _themeMode = switch (mode) {
           'light' => ThemeMode.light,

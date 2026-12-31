@@ -4,31 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-class VocabularyWord {
-  const VocabularyWord({
-    required this.word,
-    required this.pronunciation,
-    required this.partOfSpeech,
-    required this.meaning,
-    required this.easyExplanation,
-    required this.example,
-    required this.synonyms,
-    required this.antonyms,
-    required this.topics,
-    required this.level,
-  });
+import '../models/vocabulary_word.dart';
 
-  final String word;
-  final String pronunciation;
-  final String partOfSpeech;
-  final String meaning;
-  final String easyExplanation;
-  final String example;
-  final List<String> synonyms;
-  final List<String> antonyms;
-  final List<String> topics;
-  final String level;
-}
+export '../models/vocabulary_word.dart';
 
 class WordDetailsScreen extends StatefulWidget {
   const WordDetailsScreen({

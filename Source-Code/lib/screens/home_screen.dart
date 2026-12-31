@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../models/user_learning_data.dart';
 import '../services/auth_repository.dart';
 import '../services/learning_progress.dart';
+import '../services/user_learning_data_storage.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
 import 'vocabulary_search_screen.dart';
@@ -136,17 +138,13 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   final _searchController = TextEditingController();
   final _savedSearchController = TextEditingController();
   bool _isSigningOut = false;
-  bool _dailyWordLearned = false;
-  final Map<String, VocabularyWord> _bookmarkedWords = {};
+  bool _isLoadingLearningData = true;
+  String? _learningDataError;
+  UserLearningData _userData = const UserLearningData();
   String _savedQuery = '';
   int _selectedIndex = 0;
-  int _completedQuizzes = 0;
-  int _quizCorrect = 0;
-  int _quizAttempted = 0;
-  bool _dailyChallengeCompleted = false;
-  final Set<String> _studiedWords = {};
-  final List<LearningActivity> _completedActivities = [];
   LearningProgress _learningProgress = const LearningProgress();
+  Future<void> _userDataWrites = Future<void>.value();
 
   @override
   void initState() {
@@ -155,16 +153,45 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 
   Future<void> _loadLearningProgress() async {
-    final stored = await LearningProgressStorage.load(widget.user.id);
-    if (mounted) setState(() => _learningProgress = stored);
+    try {
+      final data = await UserLearningDataStorage.load(widget.user.id);
+      final progress = await LearningProgressStorage.load(widget.user.id);
+      if (!mounted) return;
+      setState(() {
+        _userData = data;
+        _learningProgress = progress;
+        _isLoadingLearningData = false;
+        _learningDataError = null;
+      });
+    } on Exception catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _isLoadingLearningData = false;
+        _learningDataError = 'Could not load saved learning data: $error';
+      });
+    }
+  }
+
+  Future<void> _persistUserData(UserLearningData data) async {
+    try {
+      await UserLearningDataStorage.save(widget.user.id, data);
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save learning data: $error')),
+      );
+    }
+  }
+
+  void _saveUserData() {
+    final snapshot = _userData;
+    _userDataWrites = _userDataWrites.then((_) => _persistUserData(snapshot));
   }
 
   void _recordLearning(Iterable<LearningEvent> events) {
     final update = _learningProgress.record(events);
     setState(() => _learningProgress = update.progress);
-    unawaited(
-      LearningProgressStorage.save(widget.user.id, update.progress),
-    );
+    unawaited(_saveLearningProgress(update.progress));
     if (update.newlyUnlocked.isNotEmpty && mounted) {
       final badge = update.newlyUnlocked.first;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -172,6 +199,17 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
           key: const ValueKey('badge-unlocked-snackbar'),
           content: Text('Badge unlocked: ${badge.title}'),
         ),
+      );
+    }
+  }
+
+  Future<void> _saveLearningProgress(LearningProgress progress) async {
+    try {
+      await LearningProgressStorage.save(widget.user.id, progress);
+    } on Exception catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save learning progress: $error')),
       );
     }
   }
@@ -186,29 +224,48 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
     );
   }
 
-  int get _wordsLearned => _dailyWordLearned ? 1 : 0;
+  bool get _dailyWordLearned =>
+      _userData.dailyWordLearnedDay == formatLearningDay(DateTime.now()) &&
+      _userData.learnedWords.contains(_todayWord.word);
+  int get _wordsLearned => _userData.learnedWords.length;
+  int get _completedQuizzes => _userData.completedQuizzes;
+  int get _quizCorrect => _userData.quizCorrect;
+  int get _quizAttempted => _userData.quizAttempted;
+  bool get _dailyChallengeCompleted =>
+      _userData.dailyChallengeCompletedDay == formatLearningDay(DateTime.now());
+  Map<String, VocabularyWord> get _bookmarkedWords => _userData.bookmarkedWords;
+  Set<String> get _studiedWords => _userData.learnedWords;
+  List<LearningActivity> get _completedActivities =>
+      _userData.completedActivities;
   int get _quizAccuracy =>
       _quizAttempted == 0 ? 0 : (_quizCorrect * 100 / _quizAttempted).round();
   int get _dailyActivities {
     var completed = 0;
     if (_dailyWordLearned) completed++;
-    if (_completedQuizzes > 0) completed++;
+    if (_userData.lastQuizCompletedDay == formatLearningDay(DateTime.now())) {
+      completed++;
+    }
     if (_bookmarkedWords.isNotEmpty) completed++;
     if (_dailyChallengeCompleted) completed++;
     return completed;
   }
 
   void _recordDailyChallengeCompletion(int score, int total) {
+    final today = formatLearningDay(DateTime.now());
     setState(() {
-      _dailyChallengeCompleted = true;
-      _completedActivities.insert(
-        0,
-        LearningActivity(
-          title: 'Daily learning challenge',
-          detail: '$score out of $total correct',
-        ),
+      _userData = _userData.copyWith(
+        dailyChallengeCompletedDay: today,
+        completedActivities: [
+          LearningActivity(
+            title: 'Daily learning challenge',
+            detail: '$score out of $total correct',
+            day: today,
+          ),
+          ..._userData.completedActivities,
+        ],
       );
     });
+    _saveUserData();
     _recordLearning([
       LearningEvent.challengeCompleted,
       if (score == total) LearningEvent.perfectScore,
@@ -216,18 +273,24 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 
   void _recordQuizCompletion(int correct, int total) {
+    final today = formatLearningDay(DateTime.now());
     setState(() {
-      _completedQuizzes++;
-      _quizCorrect += correct;
-      _quizAttempted += total;
-      _completedActivities.insert(
-        0,
-        LearningActivity(
-          title: 'Vocabulary quiz',
-          detail: '$correct out of $total correct',
-        ),
+      _userData = _userData.copyWith(
+        completedQuizzes: _completedQuizzes + 1,
+        quizCorrect: _quizCorrect + correct,
+        quizAttempted: _quizAttempted + total,
+        lastQuizCompletedDay: today,
+        completedActivities: [
+          LearningActivity(
+            title: 'Vocabulary quiz',
+            detail: '$correct out of $total correct',
+            day: today,
+          ),
+          ..._userData.completedActivities,
+        ],
       );
     });
+    _saveUserData();
     _recordLearning([
       LearningEvent.quizCompleted,
       if (correct == total) LearningEvent.perfectScore,
@@ -283,27 +346,42 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 
   void _toggleDailyWord() {
+    final today = formatLearningDay(DateTime.now());
+    final wasLearned = _dailyWordLearned;
     setState(() {
-      _dailyWordLearned = !_dailyWordLearned;
-      if (_dailyWordLearned) {
-        _studiedWords.add(_todayWord.word);
+      if (wasLearned) {
+        final learnedWords = Set<String>.from(_userData.learnedWords)
+          ..remove(_todayWord.word);
+        _userData = _userData.copyWith(
+          learnedWords: learnedWords,
+          clearDailyWordLearnedDay: true,
+        );
       } else {
-        _studiedWords.remove(_todayWord.word);
+        _userData = _userData.copyWith(
+          learnedWords: {..._userData.learnedWords, _todayWord.word},
+          dailyWordLearnedDay: today,
+        );
       }
     });
-    if (_dailyWordLearned) {
+    _saveUserData();
+    if (!wasLearned) {
       _recordLearning(const [LearningEvent.wordLearned]);
     }
   }
 
   void _toggleBookmark(VocabularyWord word) {
     setState(() {
-      if (_bookmarkedWords.containsKey(word.word)) {
-        _bookmarkedWords.remove(word.word);
+      final bookmarks = Map<String, VocabularyWord>.from(
+        _userData.bookmarkedWords,
+      );
+      if (bookmarks.containsKey(word.word)) {
+        bookmarks.remove(word.word);
       } else {
-        _bookmarkedWords[word.word] = word;
+        bookmarks[word.word] = word;
       }
+      _userData = _userData.copyWith(bookmarkedWords: bookmarks);
     });
+    _saveUserData();
     if (_bookmarkedWords.containsKey(word.word)) {
       _recordLearning(const [LearningEvent.bookmarkAdded]);
     }
@@ -318,6 +396,35 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoadingLearningData) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_learningDataError != null) {
+      return Scaffold(
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_learningDataError!, textAlign: TextAlign.center),
+                const SizedBox(height: AppSpacing.md),
+                FilledButton(
+                  onPressed: () {
+                    setState(() {
+                      _isLoadingLearningData = true;
+                      _learningDataError = null;
+                    });
+                    unawaited(_loadLearningProgress());
+                  },
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final colors = Theme.of(context).colorScheme;
     final categories = _visibleCategories;
 
@@ -553,7 +660,9 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                               _ActivityRow(
                                 key: const ValueKey('activity-quiz'),
                                 label: 'Complete a quiz',
-                                completed: _completedQuizzes > 0,
+                                completed:
+                                    _userData.lastQuizCompletedDay ==
+                                    formatLearningDay(DateTime.now()),
                               ),
                               _ActivityRow(
                                 key: const ValueKey('activity-save-word'),

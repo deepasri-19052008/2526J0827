@@ -298,22 +298,20 @@ abstract final class LearningProgressStorage {
   static String keyFor(String userId) => 'wordiva_learning_progress_$userId';
 
   static Future<LearningProgress> load(String userId) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(keyFor(userId));
-      if (raw == null) return const LearningProgress();
-      final decoded = jsonDecode(raw);
-      if (decoded is Map<String, dynamic>) {
-        return LearningProgress.fromJson(decoded);
-      }
-    } catch (_) {}
-    return const LearningProgress();
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(keyFor(userId));
+    if (raw == null) return const LearningProgress();
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Saved learning progress must be an object');
+    }
+    return LearningProgress.fromJson(decoded);
   }
 
   static Future<void> save(String userId, LearningProgress progress) async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(keyFor(userId), jsonEncode(progress.toJson()));
-    } catch (_) {}
+    final prefs = await SharedPreferences.getInstance();
+    if (!await prefs.setString(keyFor(userId), jsonEncode(progress.toJson()))) {
+      throw StateError('Local storage declined the learning progress update.');
+    }
   }
 }

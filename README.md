@@ -11,9 +11,9 @@ Source-Code/
 ├── assets/
 │   └── images/       # Images and other app assets
 ├── lib/
-│   ├── models/       # App data models
+│   ├── models/       # Vocabulary and saved learning data models
 │   ├── screens/      # Splash, vocabulary onboarding, login, registration, dashboard
-│   ├── services/     # Auth repository and Firebase Auth integration
+│   ├── services/     # Authentication and local learning-data storage
 │   ├── theme/        # Shared colors, spacing, radii, and Material themes
 │   ├── utils/        # Shared form validation helpers
 │   ├── widgets/      # Reusable UI components, including the Wordiva logo
@@ -136,8 +136,10 @@ The signed-in dashboard greets the learner by name, features a searchable set of
 themed learning categories, and provides a learning progress dashboard. Progress
 cards show words learned, completed quizzes, overall quiz accuracy, and completed
 daily activities. The dashboard also lists today's word, quiz, and saved-word
-activities with clear completion indicators. Category data, progress, and
-bookmarks are currently demo content and are not persisted between sessions.
+activities with clear completion indicators. Bookmarks, learned words, quiz and
+challenge history, and dashboard progress are saved locally for the signed-in
+account and restored after an app restart. Vocabulary categories remain bundled
+demo content.
 The dashboard is implemented in
 `Source-Code/lib/screens/home_screen.dart`.
 
@@ -155,7 +157,7 @@ The Home dashboard includes a daily learning challenge with three new vocabulary
 words and three practice questions. Learners review the word meanings, answer
 each question with immediate feedback, see their final score, and can restart
 the challenge. Completing the challenge updates the daily-activity progress and
-adds a completion entry to learning history for the active app session.
+adds a completion entry to locally saved learning history.
 
 ## Learning streak and achievements
 
@@ -206,15 +208,17 @@ The Profile section links to Settings, where learners can select light, dark,
 or system appearance, enable or disable learning reminders, and control
 pronunciation audio and its volume. Preferences are stored locally and persist
 across app launches. Pronunciation settings are applied when speaking words;
-notification preference is saved for learning reminders.
+notification preference is saved for learning reminders. These preferences are
+stored on this device and are not synchronized between devices.
 
 ## Learning history
 
 The Profile section provides a dedicated learning-history screen. Learners can
 revisit daily words marked as learned, reopen saved vocabulary words, and review
 completed quiz activities. The history screen includes search and displays a
-clear empty state when there is no matching history. Learning history currently
-lasts for the active app session.
+clear empty state when there is no matching history. Learned words and
+completed activities are stored locally per account and remain available after
+the application restarts.
 
 ## Vocabulary search
 
@@ -291,8 +295,8 @@ Learners can save a favorite from an Explorer result or its word-details screen.
 The Saved section lets learners search bookmarked words by word, meaning, easy
 explanation, example, part of speech, or synonym. Each result shows its meaning,
 opens the full word details when selected, and provides a remove control.
-Bookmarks update immediately across Explorer, details, and Saved, and currently
-last only for the active app session.
+Bookmarks update immediately across Explorer, details, and Saved. Each account's
+bookmarks are stored locally and restored when the app is reopened.
 
 ## Topic-based vocabulary
 
