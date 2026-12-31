@@ -132,15 +132,20 @@ Widget tests use a fake auth repository and do not need a Firebase project.
 
 ## Home dashboard
 
-The signed-in dashboard greets the learner by name, features a daily vocabulary
-word that changes each day, and offers a searchable set of themed learning
-categories. The daily-word card presents the vocabulary word, pronunciation,
-part of speech, meaning, and an example sentence. Marking it as learned updates
-the progress cards and displays it in the Saved section. Progress cards show
+The signed-in dashboard greets the learner by name, features a searchable set of
+themed learning categories, and shows learning progress. Progress cards show
 words learned, a daily streak, and daily-goal progress. Category data, progress,
 and bookmarks are currently demo content and are not persisted between sessions.
 The dashboard is implemented in
 `Source-Code/lib/screens/home_screen.dart`.
+
+## Daily word
+
+The Home dashboard includes a daily word section that displays a new vocabulary
+word each day. The card shows the word, its pronunciation, part of speech,
+meaning, and an example sentence. Learners can mark the word as learned, which
+updates progress and adds it to the Saved section. The daily word logic and UI
+live in `Source-Code/lib/screens/home_screen.dart`.
 
 ## Bottom navigation
 
@@ -188,6 +193,14 @@ everyday example sentence and asks the learner to complete it using a suitable
 word from the displayed word bank. Answers are checked individually with
 immediate correct or incorrect feedback, while progress and score update as the
 learner completes the activity.
+
+## Synonym and antonym matching
+
+Explorer includes a matching activity based on the current search and
+topic/level filters. Learners switch between **Synonyms** and **Antonyms**, tap
+a vocabulary word, and then select the matching related term. Each result is
+checked immediately, with overall progress and a final score. The activity uses
+the synonyms and antonyms already stored with each vocabulary entry.
 
 ## Word details
 

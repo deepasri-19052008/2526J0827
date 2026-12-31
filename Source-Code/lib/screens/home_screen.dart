@@ -748,7 +748,7 @@ class _DailyWordCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '${word.pronunciation}  ·  ${word.partOfSpeech}',
+                        'Pronunciation: ${word.pronunciation}  •  ${word.partOfSpeech}',
                         key: const ValueKey('daily-word-pronunciation'),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.78),

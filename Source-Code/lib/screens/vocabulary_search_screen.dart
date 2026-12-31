@@ -4,6 +4,7 @@ import 'word_details_screen.dart';
 import 'vocabulary_flashcards_screen.dart';
 import 'vocabulary_quiz_screen.dart';
 import 'vocabulary_fill_blanks_screen.dart';
+import 'vocabulary_matching_screen.dart';
 
 class VocabularySearchScreen extends StatefulWidget {
   const VocabularySearchScreen({
@@ -316,6 +317,23 @@ class _VocabularySearchScreenState extends State<VocabularySearchScreen> {
                         );
                       },
                 icon: const Icon(Icons.edit_note_rounded),
+              ),
+              IconButton(
+                key: const ValueKey('open-vocabulary-matching'),
+                tooltip: 'Match synonyms and antonyms',
+                onPressed: matches.isEmpty
+                    ? null
+                    : () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => VocabularyMatchingScreen(
+                              words: matches,
+                              answerPool: _vocabulary,
+                            ),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.compare_arrows_rounded),
               ),
             ],
           ),

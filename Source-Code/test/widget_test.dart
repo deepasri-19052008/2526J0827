@@ -318,6 +318,49 @@ void main() {
     );
   });
 
+  testWidgets('synonym and antonym activity matches related words', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: VocabularySearchScreen())),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('vocabulary-search-field')),
+      'serendipity',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('open-vocabulary-matching')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('vocabulary-matching-screen')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey('matching-target-serendipity')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('matching-option-luck')));
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('matching-result-serendipity')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('matching-mode-antonyms')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('matching-target-serendipity')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('matching-option-misfortune')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Correct!'), findsOneWidget);
+  });
+
   testWidgets('quiz validates answers and shows immediate feedback', (
     tester,
   ) async {
