@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/auth_repository.dart';
 import '../theme/app_theme.dart';
 import '../utils/form_validators.dart';
 import '../widgets/wordiva_logo.dart';
 
 class RegistrationScreen extends StatefulWidget {
-  const RegistrationScreen({super.key});
+  const RegistrationScreen({super.key, required this.authRepository});
+
+  final AuthRepository authRepository;
 
   @override
   State<RegistrationScreen> createState() => _RegistrationScreenState();
@@ -19,17 +22,27 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   final _confirmationController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirmation = true;
+  bool _isSubmitting = false;
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Your details are valid. Account creation is not connected yet.',
-        ),
-      ),
-    );
+    setState(() => _isSubmitting = true);
+    try {
+      await widget.authRepository.register(
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+    } on AuthFailure catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -78,10 +91,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Set up your details to keep your water plans together.',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          height: 1.5,
-                        ),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
                   ),
                   const SizedBox(height: AppSpacing.lg),
                   Card(
@@ -102,13 +113,14 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 decoration: const InputDecoration(
                                   labelText: 'Full name',
                                   hintText: 'Your name',
-                                  prefixIcon:
-                                      Icon(Icons.person_outline_rounded),
+                                  prefixIcon: Icon(
+                                    Icons.person_outline_rounded,
+                                  ),
                                 ),
                                 validator: (value) =>
                                     value == null || value.trim().isEmpty
-                                        ? 'Enter your name'
-                                        : null,
+                                    ? 'Enter your name'
+                                    : null,
                               ),
                               const SizedBox(height: AppSpacing.md),
                               TextFormField(
@@ -133,19 +145,22 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 controller: _passwordController,
                                 obscureText: _obscurePassword,
                                 textInputAction: TextInputAction.next,
-                                autofillHints: const [AutofillHints.newPassword],
+                                autofillHints: const [
+                                  AutofillHints.newPassword,
+                                ],
                                 decoration: InputDecoration(
                                   labelText: 'Password',
                                   hintText: 'At least 8 characters',
-                                  prefixIcon:
-                                      const Icon(Icons.lock_outline_rounded),
+                                  prefixIcon: const Icon(
+                                    Icons.lock_outline_rounded,
+                                  ),
                                   suffixIcon: IconButton(
                                     tooltip: _obscurePassword
                                         ? 'Show password'
                                         : 'Hide password',
                                     onPressed: () => setState(
-                                      () => _obscurePassword =
-                                          !_obscurePassword,
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
                                     ),
                                     icon: Icon(
                                       _obscurePassword
@@ -164,12 +179,15 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                 controller: _confirmationController,
                                 obscureText: _obscureConfirmation,
                                 textInputAction: TextInputAction.done,
-                                autofillHints: const [AutofillHints.newPassword],
+                                autofillHints: const [
+                                  AutofillHints.newPassword,
+                                ],
                                 onFieldSubmitted: (_) => _submit(),
                                 decoration: InputDecoration(
                                   labelText: 'Confirm password',
-                                  prefixIcon:
-                                      const Icon(Icons.verified_user_outlined),
+                                  prefixIcon: const Icon(
+                                    Icons.verified_user_outlined,
+                                  ),
                                   suffixIcon: IconButton(
                                     tooltip: _obscureConfirmation
                                         ? 'Show confirmation password'
@@ -197,9 +215,21 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               FilledButton.icon(
-                                onPressed: _submit,
-                                icon: const Icon(Icons.person_add_alt_1),
-                                label: const Text('Create account'),
+                                onPressed: _isSubmitting ? null : _submit,
+                                icon: _isSubmitting
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(Icons.person_add_alt_1),
+                                label: Text(
+                                  _isSubmitting
+                                      ? 'Creating account...'
+                                      : 'Create account',
+                                ),
                               ),
                             ],
                           ),
@@ -216,12 +246,10 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Demo screen: details are validated locally. '
-                    'An account service is not connected.',
+                    'Your account is secured with Firebase Authentication.',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
               ),

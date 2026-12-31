@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
-import 'login_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({super.key, required this.onComplete});
+
+  final VoidCallback onComplete;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -16,8 +17,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingFeature(
       eyebrow: 'PLAN YOUR COLLECTION',
       title: 'See your rainwater potential',
-      description:
-          'Estimate what your roof could collect and make every rainy day count.',
+      description: 'Estimate what your roof could collect and make every rainy day count.',
       icon: Icons.roofing_rounded,
       badgeIcon: Icons.water_drop_rounded,
       badge: 'RAIN READY',
@@ -27,8 +27,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingFeature(
       eyebrow: 'MAKE ROOM FOR MORE',
       title: 'Plan the right storage',
-      description:
-          'Use your collection estimate to explore a practical tank size for home.',
+      description: 'Use your collection estimate to explore a practical tank size for home.',
       icon: Icons.water_rounded,
       badgeIcon: Icons.straighten_rounded,
       badge: 'SIZED FOR YOU',
@@ -38,8 +37,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _OnboardingFeature(
       eyebrow: 'A LITTLE KNOW-HOW',
       title: 'Learn and keep track',
-      description:
-          'Browse helpful harvesting tips and revisit calculations you have saved.',
+      description: 'Browse helpful harvesting tips and revisit calculations you have saved.',
       icon: Icons.menu_book_rounded,
       badgeIcon: Icons.bookmark_rounded,
       badge: 'YOUR WATER PLAN',
@@ -52,15 +50,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   int _currentPage = 0;
 
   void _goToLogin() {
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 400),
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const LoginScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
-    );
+    widget.onComplete();
   }
 
   void _continue() {
@@ -136,9 +126,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       itemCount: _features.length,
                       onPageChanged: (page) =>
                           setState(() => _currentPage = page),
-                      itemBuilder: (context, index) => _FeaturePage(
-                        feature: _features[index],
-                      ),
+                      itemBuilder: (context, index) =>
+                          _FeaturePage(feature: _features[index]),
                     ),
                   ),
                   Row(
@@ -146,9 +135,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       Text(
                         '${(_currentPage + 1).toString().padLeft(2, '0')}'
                         ' / ${_features.length.toString().padLeft(2, '0')}',
-                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
                               color: colors.onSurfaceVariant,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                       ),
                       const Spacer(),
@@ -235,7 +227,10 @@ class _FeaturePage extends StatelessWidget {
           Expanded(
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 340, maxHeight: 300),
+                constraints: const BoxConstraints(
+                  maxWidth: 340,
+                  maxHeight: 300,
+                ),
                 child: AspectRatio(
                   aspectRatio: 1.18,
                   child: _FeatureIllustration(feature: feature),
@@ -296,18 +291,12 @@ class _FeatureIllustration extends StatelessWidget {
         Positioned(
           top: 20,
           right: 24,
-          child: _Bubble(
-            size: 44,
-            color: Colors.white.withValues(alpha: 0.64),
-          ),
+          child: _Bubble(size: 44, color: Colors.white.withValues(alpha: 0.64)),
         ),
         Positioned(
           bottom: 24,
           left: 22,
-          child: _Bubble(
-            size: 28,
-            color: Colors.white.withValues(alpha: 0.72),
-          ),
+          child: _Bubble(size: 28, color: Colors.white.withValues(alpha: 0.72)),
         ),
         Container(
           width: 132,
@@ -420,10 +409,10 @@ class _IllustrationBadge extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: accent,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.3,
-                ),
+              color: accent,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
           ),
         ],
       ),

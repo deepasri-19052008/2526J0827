@@ -1,60 +1,65 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'dart:async';
 
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wordiva_app/app.dart';
 import 'package:wordiva_app/screens/login_screen.dart';
-import 'package:wordiva_app/screens/onboarding_screen.dart';
 import 'package:wordiva_app/screens/registration_screen.dart';
+import 'package:wordiva_app/services/auth_repository.dart';
 
 void main() {
-  testWidgets('Wordiva splash transitions to onboarding', (
+  testWidgets('shows setup guidance when Firebase is not configured', (
     tester,
   ) async {
     await tester.pumpWidget(const WordivaApp());
-    expect(find.text('Wordiva'), findsOneWidget);
-    expect(find.text('A little space for your next big idea.'), findsOneWidget);
-    expect(find.byType(LinearProgressIndicator), findsOneWidget);
-
-    await tester.pump(const Duration(milliseconds: 2300));
-    await tester.pumpAndSettle();
-
-    expect(find.text('See your rainwater potential'), findsOneWidget);
-    expect(find.text('Continue'), findsOneWidget);
+    expect(find.text('Connect Wordiva to Firebase'), findsOneWidget);
   });
 
-  testWidgets('onboarding navigates through features and opens Wordiva', (
+  testWidgets('onboarding leads to login and session changes route the app', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: OnboardingScreen()),
-    );
+    final authRepository = _FakeAuthRepository();
+    await tester.pumpWidget(WordivaApp(authRepository: authRepository));
+    await tester.pump();
+
+    expect(find.text('A little space for your next big idea.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 2300));
+    await tester.pumpAndSettle();
     expect(find.text('See your rainwater potential'), findsOneWidget);
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Plan the right storage'), findsOneWidget);
-
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Learn and keep track'), findsOneWidget);
-    expect(find.text('Explore Wordiva'), findsOneWidget);
-
     await tester.tap(find.text('Explore Wordiva'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
 
-    await tester.tap(find.text('Continue as guest'));
+    await tester.enterText(
+      find.byKey(const ValueKey('email-field')),
+      'sam@example.com',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('password-field')),
+      'rainwater123',
+    );
+    await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome to Wordiva'), findsOneWidget);
-    expect(find.text('Thoughtful by design'), findsOneWidget);
-    expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('Signed in as sam@example.com'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
   });
 
   testWidgets('login validates inputs and toggles password visibility', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpWidget(
+      MaterialApp(home: LoginScreen(authRepository: _FakeAuthRepository())),
+    );
 
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
@@ -83,7 +88,10 @@ void main() {
   testWidgets('registration validates required and matching fields', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: RegistrationScreen()));
+    final authRepository = _FakeAuthRepository();
+    await tester.pumpWidget(
+      MaterialApp(home: RegistrationScreen(authRepository: authRepository)),
+    );
 
     final createAccount = find.text('Create account');
     await tester.ensureVisible(createAccount);
@@ -122,16 +130,14 @@ void main() {
     await tester.ensureVisible(createAccount);
     await tester.tap(createAccount);
     await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Your details are valid. Account creation is not connected yet.',
-      ),
-      findsOneWidget,
-    );
+    expect(authRepository.user?.displayName, 'Alex Wordiva');
+    expect(authRepository.user?.email, 'alex@example.com');
   });
 
   testWidgets('login opens registration screen', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
+    await tester.pumpWidget(
+      MaterialApp(home: LoginScreen(authRepository: _FakeAuthRepository())),
+    );
 
     final registrationLink = find.text('Create an account');
     await tester.ensureVisible(registrationLink);
@@ -140,4 +146,37 @@ void main() {
     expect(find.text('Create your account'), findsOneWidget);
     expect(find.text('Confirm password'), findsOneWidget);
   });
+}
+
+class _FakeAuthRepository implements AuthRepository {
+  final _changes = StreamController<AuthUser?>.broadcast();
+  AuthUser? user;
+
+  @override
+  Stream<AuthUser?> get authStateChanges async* {
+    yield user;
+    yield* _changes.stream;
+  }
+
+  @override
+  Future<void> signIn({required String email, required String password}) async {
+    user = AuthUser(id: 'test-user', email: email);
+    _changes.add(user);
+  }
+
+  @override
+  Future<void> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    user = AuthUser(id: 'test-user', email: email, displayName: name);
+    _changes.add(user);
+  }
+
+  @override
+  Future<void> signOut() async {
+    user = null;
+    _changes.add(null);
+  }
 }

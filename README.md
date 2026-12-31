@@ -1,6 +1,7 @@
 # Wordiva
 
-Wordiva is a Flutter application starter configured for Android and web. It provides a minimal branded app shell and a clear place to build out screens, reusable widgets, data models, and services.
+Wordiva is a Flutter application for Android and web, with branded onboarding,
+Firebase email/password authentication, and a rainwater planning app shell.
 
 ## Project structure
 
@@ -11,12 +12,14 @@ Source-Code/
 ├── lib/
 │   ├── models/       # App data models
 │   ├── screens/      # Splash, onboarding, login, registration, and app screens
-│   ├── services/     # Data and platform services
-│   ├── widgets/      # Reusable UI components, including the Wordiva logo
+│   ├── services/     # Auth repository and Firebase Auth integration
 │   ├── theme/        # Shared colors, spacing, radii, and Material themes
 │   ├── utils/        # Shared form validation helpers
-│   ├── app.dart      # Root app widget
-│   └── main.dart     # Application entry point
+│   ├── widgets/      # Reusable UI components, including the Wordiva logo
+│   ├── auth_gate.dart       # Session-aware route selection
+│   ├── app.dart             # Root app widget
+│   ├── firebase_config.dart # Firebase options from build-time defines
+│   └── main.dart            # Firebase initialization and app entry point
 ├── test/             # Flutter tests
 └── pubspec.yaml      # Dependencies and Flutter asset configuration
 ```
@@ -28,14 +31,11 @@ Install the [Flutter SDK](https://docs.flutter.dev/get-started/install), then ru
 ```powershell
 cd Source-Code
 flutter pub get
-flutter run
 ```
 
-To run the web app in Chrome:
-
-```powershell
-flutter run -d chrome
-```
+Configure Firebase as described below, then run the Android or web app using
+the commands in the Firebase setup section. Without Firebase configuration,
+Wordiva shows setup guidance instead of accepting account credentials.
 
 ## Quality checks
 
@@ -80,15 +80,52 @@ After the splash screen, a swipeable three-page introduction highlights
 rainwater collection estimates, storage planning, and harvesting guidance with
 custom vector illustrations. Page indicators, back/continue controls, a skip
 action, and a final button make the flow easy to navigate. Completing or
-skipping onboarding opens the login screen, with a guest option to continue to
-the app. The flow is implemented in `Source-Code/lib/screens/onboarding_screen.dart`.
+skipping onboarding opens the login screen. The flow is implemented in
+`Source-Code/lib/screens/onboarding_screen.dart`.
 
 ## Login screen
 
 The branded login screen includes email and password fields, inline validation,
-and a password visibility toggle. The registration screen adds name and
-password-confirmation fields with matching-password validation. Both screens
-validate input locally only; no authentication provider or account service is
-connected. Users can continue as guests to reach the app. See
-`Source-Code/lib/screens/login_screen.dart` and
-`Source-Code/lib/screens/registration_screen.dart`.
+and a password visibility toggle. Registration creates an account with name,
+email, password, and password confirmation. Both screens use Firebase
+Authentication; Firebase errors are shown in the UI.
+
+## Firebase authentication setup
+
+1. Create a Firebase project and register the Android app using the application
+   ID in `Source-Code/android/app/build.gradle.kts` and a separate Web app.
+2. In Firebase Console, enable **Authentication → Sign-in method → Email/Password**.
+3. Create `Source-Code/firebase-config.json` with the values from the Firebase
+   project settings:
+
+   ```json
+   {
+     "FIREBASE_API_KEY": "your-web-api-key",
+     "FIREBASE_ANDROID_API_KEY": "your-android-api-key",
+     "FIREBASE_PROJECT_ID": "your-project-id",
+     "FIREBASE_MESSAGING_SENDER_ID": "your-sender-id",
+     "FIREBASE_WEB_APP_ID": "your-web-app-id",
+     "FIREBASE_ANDROID_APP_ID": "your-android-app-id",
+     "FIREBASE_AUTH_DOMAIN": "your-project-id.firebaseapp.com"
+   }
+   ```
+
+   `FIREBASE_AUTH_DOMAIN` is optional and defaults to
+   `<project-id>.firebaseapp.com`. The local config file is git-ignored; do not
+   commit it. `FIREBASE_ANDROID_API_KEY` is optional and defaults to
+   `FIREBASE_API_KEY`.
+4. Run from `Source-Code/`, passing the configuration file to Flutter:
+
+   ```powershell
+   flutter run -d chrome --dart-define-from-file=firebase-config.json
+   flutter run --dart-define-from-file=firebase-config.json
+   flutter build apk --release --dart-define-from-file=firebase-config.json
+   ```
+
+Without valid Firebase options, the app displays a setup screen rather than
+pretending sign-in is available. Firebase Auth restores the current session on
+app startup; the auth gate routes signed-in users to the app and signed-out
+users to onboarding/login. Registration stores the display name in the Firebase
+user profile. Signing out clears the Firebase session and returns to login.
+Passwords are sent to Firebase Auth and are not saved in local preferences.
+Widget tests use a fake auth repository and do not need a Firebase project.

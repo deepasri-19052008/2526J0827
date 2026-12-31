@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'onboarding_screen.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
 
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+  const SplashScreen({super.key, required this.onFinished});
+
+  final VoidCallback onFinished;
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -29,23 +30,11 @@ class _SplashScreenState extends State<SplashScreen>
     _logoScale = Tween<double>(begin: 0.96, end: 1.04).animate(
       CurvedAnimation(parent: _logoController, curve: Curves.easeInOut),
     );
-    _navigationTimer = Timer(
-      const Duration(milliseconds: 2300),
-      _showHome,
-    );
+    _navigationTimer = Timer(const Duration(milliseconds: 2300), _finish);
   }
 
-  void _showHome() {
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 450),
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const OnboardingScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            FadeTransition(opacity: animation, child: child),
-      ),
-    );
+  void _finish() {
+    if (mounted) widget.onFinished();
   }
 
   @override
@@ -69,11 +58,7 @@ class _SplashScreenState extends State<SplashScreen>
         child: SafeArea(
           child: Stack(
             children: [
-              Positioned(
-                top: -90,
-                right: -80,
-                child: _GlowCircle(size: 260),
-              ),
+              Positioned(top: -90, right: -80, child: _GlowCircle(size: 260)),
               Positioned(
                 bottom: -120,
                 left: -100,
@@ -94,19 +79,19 @@ class _SplashScreenState extends State<SplashScreen>
                     const SizedBox(height: AppSpacing.lg),
                     Text(
                       'Wordiva',
-                      style:
-                          Theme.of(context).textTheme.headlineLarge?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: -1,
-                              ),
+                      style: Theme.of(context).textTheme.headlineLarge
+                          ?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1,
+                          ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       'A little space for your next big idea.',
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.82),
-                          ),
+                        color: Colors.white.withValues(alpha: 0.82),
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.xxl),
@@ -128,9 +113,9 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Text(
                   'YOUR WORDS. YOUR WORLD.',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.66),
-                        letterSpacing: 2,
-                      ),
+                    color: Colors.white.withValues(alpha: 0.66),
+                    letterSpacing: 2,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),

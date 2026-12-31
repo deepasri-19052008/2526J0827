@@ -1,10 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/auth_repository.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
 
-class WordivaHomeScreen extends StatelessWidget {
-  const WordivaHomeScreen({super.key});
+class WordivaHomeScreen extends StatefulWidget {
+  const WordivaHomeScreen({
+    super.key,
+    required this.authRepository,
+    required this.user,
+  });
+
+  final AuthRepository authRepository;
+  final AuthUser user;
+
+  @override
+  State<WordivaHomeScreen> createState() => _WordivaHomeScreenState();
+}
+
+class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
+  bool _isSigningOut = false;
+
+  Future<void> _signOut() async {
+    if (_isSigningOut) return;
+    setState(() => _isSigningOut = true);
+    try {
+      await widget.authRepository.signOut();
+    } on AuthFailure catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _isSigningOut = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,15 +58,33 @@ class WordivaHomeScreen extends StatelessWidget {
                         'Wordiva',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
+                      const Spacer(),
+                      IconButton(
+                        tooltip: 'Sign out',
+                        onPressed: _isSigningOut ? null : _signOut,
+                        icon: _isSigningOut
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.logout_rounded),
+                      ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xxl),
                   Text(
+                    'Signed in as ${widget.user.displayName?.isNotEmpty == true ? widget.user.displayName : widget.user.email}',
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: colors.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
                     'A FRESH SPACE FOR IDEAS',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: colors.primary,
-                          letterSpacing: 1.4,
-                        ),
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: colors.primary, letterSpacing: 1.4),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
@@ -47,9 +95,9 @@ class WordivaHomeScreen extends StatelessWidget {
                   Text(
                     'A more considered workspace for your ideas, words, and what comes next.',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          height: 1.55,
-                        ),
+                      color: colors.onSurfaceVariant,
+                      height: 1.55,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Card(
@@ -66,10 +114,7 @@ class WordivaHomeScreen extends StatelessWidget {
                               const SizedBox(width: AppSpacing.sm),
                               _ColorSwatch(color: colors.tertiary),
                               const Spacer(),
-                              Icon(
-                                Icons.spa_rounded,
-                                color: colors.primary,
-                              ),
+                              Icon(Icons.spa_rounded, color: colors.primary),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.lg),
@@ -80,9 +125,7 @@ class WordivaHomeScreen extends StatelessWidget {
                           const SizedBox(height: AppSpacing.xs),
                           Text(
                             'Calm colors, confident type, and room to think.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
+                            style: Theme.of(context).textTheme.bodyMedium
                                 ?.copyWith(color: colors.onSurfaceVariant),
                           ),
                         ],
@@ -151,9 +194,7 @@ class _ColorSwatch extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
       ),
     );
   }

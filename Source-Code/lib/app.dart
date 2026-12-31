@@ -1,10 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/splash_screen.dart';
+import 'auth_gate.dart';
+import 'services/auth_repository.dart';
 import 'theme/app_theme.dart';
 
 class WordivaApp extends StatelessWidget {
-  const WordivaApp({super.key});
+  const WordivaApp({super.key, this.authRepository, this.firebaseErrorCode});
+
+  final AuthRepository? authRepository;
+  final String? firebaseErrorCode;
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +16,9 @@ class WordivaApp extends StatelessWidget {
       title: 'Wordiva',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: const SplashScreen(),
+      home: authRepository == null
+          ? FirebaseSetupScreen(errorCode: firebaseErrorCode)
+          : AuthGate(authRepository: authRepository!),
     );
   }
 }

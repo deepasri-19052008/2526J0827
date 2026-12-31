@@ -1,13 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import '../services/auth_repository.dart';
 import '../utils/form_validators.dart';
 import '../widgets/wordiva_logo.dart';
-import 'home_screen.dart';
 import 'registration_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, required this.authRepository});
+
+  final AuthRepository authRepository;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -18,35 +20,33 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isSubmitting = false;
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Your details are valid. Account sign-in is not connected yet.',
-        ),
-      ),
-    );
+    setState(() => _isSubmitting = true);
+    try {
+      await widget.authRepository.signIn(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+    } on AuthFailure catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   void _openRegistration() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) => const RegistrationScreen(),
-      ),
-    );
-  }
-
-  void _continueAsGuest() {
-    Navigator.of(context).pushReplacement(
-      PageRouteBuilder<void>(
-        transitionDuration: const Duration(milliseconds: 400),
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const WordivaHomeScreen(),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
-            FadeTransition(opacity: animation, child: child),
+        builder: (context) =>
+            RegistrationScreen(authRepository: widget.authRepository),
       ),
     );
   }
@@ -90,10 +90,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: AppSpacing.sm),
                   Text(
                     'Sign in to pick up where your water plan left off.',
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                          height: 1.5,
-                        ),
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Card(
@@ -135,15 +133,16 @@ class _LoginScreenState extends State<LoginScreen> {
                                 decoration: InputDecoration(
                                   labelText: 'Password',
                                   hintText: 'At least 8 characters',
-                                  prefixIcon:
-                                      const Icon(Icons.lock_outline_rounded),
+                                  prefixIcon: const Icon(
+                                    Icons.lock_outline_rounded,
+                                  ),
                                   suffixIcon: IconButton(
                                     tooltip: _obscurePassword
                                         ? 'Show password'
                                         : 'Hide password',
                                     onPressed: () => setState(
-                                      () => _obscurePassword =
-                                          !_obscurePassword,
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
                                     ),
                                     icon: Icon(
                                       _obscurePassword
@@ -156,9 +155,19 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: AppSpacing.lg),
                               FilledButton.icon(
-                                onPressed: _submit,
-                                icon: const Icon(Icons.login_rounded),
-                                label: const Text('Sign in'),
+                                onPressed: _isSubmitting ? null : _submit,
+                                icon: _isSubmitting
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(Icons.login_rounded),
+                                label: Text(
+                                  _isSubmitting ? 'Signing in...' : 'Sign in',
+                                ),
                               ),
                             ],
                           ),
@@ -169,24 +178,16 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: AppSpacing.md),
                   Center(
                     child: TextButton(
-                      onPressed: _continueAsGuest,
-                      child: const Text('Continue as guest'),
-                    ),
-                  ),
-                  Center(
-                    child: TextButton(
                       onPressed: _openRegistration,
                       child: const Text('Create an account'),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Demo screen: sign-in validates your entries locally. '
-                    'An authentication service is not connected.',
+                    'Your account is secured with Firebase Authentication.',
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
               ),
