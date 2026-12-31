@@ -19,6 +19,58 @@ class WordivaHomeScreen extends StatefulWidget {
 }
 
 class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
+  static const _dailyWords = [
+    _DailyVocabulary(
+      word: 'serendipity',
+      pronunciation: '/ˌser.ənˈdɪp.ə.ti/',
+      partOfSpeech: 'noun',
+      meaning: 'The joy of finding something lovely when you weren\'t looking for it.',
+      example: 'Finding this little bookshop was pure serendipity.',
+    ),
+    _DailyVocabulary(
+      word: 'resilient',
+      pronunciation: '/rɪˈzɪl.i.ənt/',
+      partOfSpeech: 'adjective',
+      meaning: 'Able to recover quickly after difficulties or change.',
+      example: 'The resilient seedlings grew again after the storm.',
+    ),
+    _DailyVocabulary(
+      word: 'eloquent',
+      pronunciation: '/ˈel.ə.kwənt/',
+      partOfSpeech: 'adjective',
+      meaning: 'Fluent or persuasive in speaking or writing.',
+      example: 'Her eloquent speech inspired the entire audience.',
+    ),
+    _DailyVocabulary(
+      word: 'luminous',
+      pronunciation: '/ˈluː.mɪ.nəs/',
+      partOfSpeech: 'adjective',
+      meaning: 'Giving off light or appearing bright and clear.',
+      example: 'A luminous moon hung over the quiet harbour.',
+    ),
+    _DailyVocabulary(
+      word: 'meticulous',
+      pronunciation: '/məˈtɪk.jə.ləs/',
+      partOfSpeech: 'adjective',
+      meaning: 'Very careful about small details and accuracy.',
+      example: 'The artist was meticulous about every brushstroke.',
+    ),
+    _DailyVocabulary(
+      word: 'curiosity',
+      pronunciation: '/ˌkjʊə.riˈɒs.ə.ti/',
+      partOfSpeech: 'noun',
+      meaning: 'A strong desire to know or learn something.',
+      example: 'His curiosity led him to explore the old library.',
+    ),
+    _DailyVocabulary(
+      word: 'tranquil',
+      pronunciation: '/ˈtræŋ.kwɪl/',
+      partOfSpeech: 'adjective',
+      meaning: 'Free from disturbance; calm and peaceful.',
+      example: 'The lake looked tranquil in the early morning.',
+    ),
+  ];
+
   static const _categories = [
     _LearningCategory(
       name: 'Everyday English',
@@ -60,6 +112,14 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   int _selectedIndex = 0;
 
   int get _wordsLearned => _dailyWordLearned ? 1 : 0;
+
+  _DailyVocabulary get _todayWord {
+    final now = DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    final index =
+        day.difference(DateTime.utc(2024)).inDays.abs() % _dailyWords.length;
+    return _dailyWords[index];
+  }
 
   String get _greeting {
     final hour = DateTime.now().hour;
@@ -185,6 +245,7 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       _DailyWordCard(
+                        word: _todayWord,
                         isLearned: _dailyWordLearned,
                         onToggleLearned: _toggleDailyWord,
                       ),
@@ -384,9 +445,9 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.auto_awesome_rounded),
-                title: const Text('serendipity'),
-                subtitle: const Text('noun'),
-                trailing: const Icon(Icons.bookmark_rounded),
+                title: Text(_todayWord.word),
+                subtitle: Text(_todayWord.partOfSpeech),
+                trailing: const Icon(Icons.check_circle_rounded),
               ),
             )
           else
@@ -491,6 +552,22 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   }
 }
 
+class _DailyVocabulary {
+  const _DailyVocabulary({
+    required this.word,
+    required this.pronunciation,
+    required this.partOfSpeech,
+    required this.meaning,
+    required this.example,
+  });
+
+  final String word;
+  final String pronunciation;
+  final String partOfSpeech;
+  final String meaning;
+  final String example;
+}
+
 class _LearningCategory {
   const _LearningCategory({
     required this.name,
@@ -550,16 +627,19 @@ class _SectionHeading extends StatelessWidget {
 
 class _DailyWordCard extends StatelessWidget {
   const _DailyWordCard({
+    required this.word,
     required this.isLearned,
     required this.onToggleLearned,
   });
 
+  final _DailyVocabulary word;
   final bool isLearned;
   final VoidCallback onToggleLearned;
 
   @override
   Widget build(BuildContext context) {
     return Card(
+      key: const ValueKey('daily-word-card'),
       color: AppColors.primary,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -599,7 +679,8 @@ class _DailyWordCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'serendipity',
+                        word.word,
+                        key: const ValueKey('daily-word-name'),
                         style: Theme.of(context).textTheme.headlineMedium
                             ?.copyWith(
                               color: Colors.white,
@@ -608,7 +689,8 @@ class _DailyWordCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
-                        '/ˌser.ənˈdɪp.ə.ti/  ·  noun',
+                        '${word.pronunciation}  ·  ${word.partOfSpeech}',
+                        key: const ValueKey('daily-word-pronunciation'),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.78),
                         ),
@@ -625,7 +707,8 @@ class _DailyWordCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'The joy of finding something lovely when you weren\'t looking for it.',
+              'Meaning: ${word.meaning}',
+              key: const ValueKey('daily-word-meaning'),
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: Colors.white, height: 1.45),
             ),
@@ -634,7 +717,8 @@ class _DailyWordCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    '“Finding this little bookshop was pure serendipity.”',
+                    'Example: “${word.example}”',
+                    key: const ValueKey('daily-word-example'),
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Colors.white.withValues(alpha: 0.78),
                       fontStyle: FontStyle.italic,

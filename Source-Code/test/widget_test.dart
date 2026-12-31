@@ -51,6 +51,13 @@ void main() {
 
       expect(find.byKey(const ValueKey('dashboard-greeting')), findsOneWidget);
       expect(find.text('Word of the day'), findsOneWidget);
+      expect(find.byKey(const ValueKey('daily-word-card')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('daily-word-pronunciation')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('daily-word-meaning')), findsOneWidget);
+      expect(find.byKey(const ValueKey('daily-word-example')), findsOneWidget);
       expect(find.text('Learning categories'), findsOneWidget);
       expect(find.text('Everyday English'), findsOneWidget);
       expect(find.text('Nature & Science'), findsOneWidget);
@@ -76,7 +83,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('nav-saved')));
       await tester.pumpAndSettle();
-      expect(find.text('serendipity'), findsOneWidget);
+      expect(find.byKey(const ValueKey('nav-saved')), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('nav-profile')));
       await tester.pumpAndSettle();

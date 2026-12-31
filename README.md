@@ -133,11 +133,13 @@ Widget tests use a fake auth repository and do not need a Firebase project.
 ## Home dashboard
 
 The signed-in dashboard greets the learner by name, features a daily vocabulary
-word with its definition and example, and offers a searchable set of themed
-learning categories. Progress cards show words learned, a daily streak, and
-daily-goal progress; learning the featured word updates these counts for the
-current app session. Category data and progress are currently demo content and
-are not persisted between sessions. The dashboard is implemented in
+word that changes each day, and offers a searchable set of themed learning
+categories. The daily-word card presents the vocabulary word, pronunciation,
+part of speech, meaning, and an example sentence. Marking it as learned updates
+the progress cards and adds it to the Saved section for the current app
+session. Progress cards show words learned, a daily streak, and daily-goal
+progress. Category data and progress are currently demo content and are not
+persisted between sessions. The dashboard is implemented in
 `Source-Code/lib/screens/home_screen.dart`.
 
 ## Bottom navigation
