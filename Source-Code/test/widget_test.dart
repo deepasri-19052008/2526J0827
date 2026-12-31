@@ -7,5 +7,7 @@ void main() {
     await tester.pumpWidget(const WordivaApp());
     expect(find.text('Wordiva'), findsOneWidget);
     expect(find.text('Welcome to Wordiva'), findsOneWidget);
+    expect(find.text('Thoughtful by design'), findsOneWidget);
+    expect(find.text('Get started'), findsOneWidget);
   });
 }
