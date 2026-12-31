@@ -8,7 +8,9 @@ import 'package:wordiva_app/screens/login_screen.dart';
 import 'package:wordiva_app/screens/registration_screen.dart';
 import 'package:wordiva_app/screens/vocabulary_search_screen.dart';
 import 'package:wordiva_app/screens/daily_challenge_screen.dart';
+import 'package:wordiva_app/screens/streak_achievements_screen.dart';
 import 'package:wordiva_app/services/auth_repository.dart';
+import 'package:wordiva_app/services/learning_progress.dart';
 
 void main() {
   testWidgets('shows setup guidance when Firebase is not configured', (
@@ -80,9 +82,39 @@ void main() {
       final learnIt = find.text('Learn it');
       await tester.ensureVisible(learnIt);
       await tester.tap(learnIt);
+      await tester.pump();
+      expect(
+        find.byKey(const ValueKey('badge-unlocked-snackbar')),
+        findsOneWidget,
+      );
+      expect(find.text('Badge unlocked: First Word'), findsOneWidget);
       await tester.pumpAndSettle();
       expect(find.text('1 / 5'), findsOneWidget);
       expect(find.text('Learned'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('home-streak-achievements-card')),
+        findsOneWidget,
+      );
+
+      final homeStreakCard = find.byKey(
+        const ValueKey('home-streak-achievements-card'),
+      );
+      await tester.ensureVisible(homeStreakCard);
+      await tester.tap(homeStreakCard);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('streak-achievements-screen')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const ValueKey('badge-card-first-word'),
+          skipOffstage: false,
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
 
       final search = find.byKey(const ValueKey('category-search'));
       await tester.ensureVisible(search);
@@ -240,6 +272,18 @@ void main() {
         find.byKey(const ValueKey('open-learning-history')),
         findsOneWidget,
       );
+      expect(
+        find.byKey(const ValueKey('open-streak-achievements')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('open-streak-achievements')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('streak-achievements-screen')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
 
       await tester.tap(
         find.byKey(const ValueKey('open-learning-history')),
@@ -635,6 +679,141 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Create your account'), findsOneWidget);
     expect(find.text('Confirm password'), findsOneWidget);
+  });
+
+  test('learning streak tracks consecutive days and unlocks badges', () {
+    final monday = DateTime(2026, 12, 21);
+    const empty = LearningProgress();
+    expect(empty.currentStreak(DateTime(2026, 12, 31)), 0);
+    expect(empty.bestStreak, 0);
+
+    final first = empty.record(
+      const [LearningEvent.wordLearned],
+      now: monday,
+    );
+    expect(first.progress.currentStreak(DateTime(2026, 12, 21)), 1);
+    expect(first.newlyUnlocked.map((badge) => badge.id), ['first-word']);
+
+    final second = first.progress.record(
+      const [LearningEvent.bookmarkAdded],
+      now: DateTime(2026, 12, 22),
+    );
+    final third = second.progress.record(
+      const [LearningEvent.quizCompleted, LearningEvent.perfectScore],
+      now: DateTime(2026, 12, 23),
+    );
+    expect(third.progress.currentStreak(DateTime(2026, 12, 23)), 3);
+    expect(third.progress.bestStreak, 3);
+    expect(
+      third.newlyUnlocked.map((badge) => badge.id),
+      containsAll([
+        'quiz-starter',
+        'perfect-score',
+        'three-day-streak',
+      ]),
+    );
+
+    expect(third.progress.currentStreak(DateTime(2026, 12, 24)), 3);
+    expect(third.progress.currentStreak(DateTime(2026, 12, 25)), 0);
+
+    final resumed = third.progress.record(
+      const [LearningEvent.challengeCompleted],
+      now: DateTime(2026, 12, 26),
+    );
+    expect(resumed.progress.currentStreak(DateTime(2026, 12, 26)), 1);
+    expect(resumed.progress.bestStreak, 3);
+    expect(
+      resumed.progress.isBadgeUnlocked('challenge-finisher'),
+      isTrue,
+    );
+
+    final json = resumed.progress.toJson();
+    expect(LearningProgress.fromJson(json).activeDays, resumed.progress.activeDays);
+    expect(
+      LearningProgress.fromJson(json).unlockedBadges,
+      resumed.progress.unlockedBadges,
+    );
+  });
+
+  testWidgets('streak and achievements screen shows progress and filters', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 31);
+    var progress = const LearningProgress();
+    for (var offset = 2; offset >= 0; offset--) {
+      progress = progress
+          .record(const [LearningEvent.wordLearned], now: now.subtract(
+            Duration(days: offset),
+          ))
+          .progress;
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: StreakAndAchievementsScreen(progress: progress, now: now),
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey('streak-achievements-screen')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('streak-hero-card')), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('streak-week-strip')), findsOneWidget);
+    expect(
+      find.byKey(
+        const ValueKey('badge-card-three-day-streak'),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey('badge-progress-first-word'),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+
+    await tester.drag(
+      find.byKey(const ValueKey('streak-achievements-content')),
+      const Offset(0, -320),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('badge-filter-unlocked')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(
+        const ValueKey('badge-card-first-word'),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey('badge-card-word-collector'),
+        skipOffstage: false,
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('badge-filter-in-progress')));
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(
+        const ValueKey('badge-card-word-collector'),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey('badge-card-first-word'),
+        skipOffstage: false,
+      ),
+      findsNothing,
+    );
   });
 }
 

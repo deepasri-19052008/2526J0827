@@ -157,16 +157,37 @@ each question with immediate feedback, see their final score, and can restart
 the challenge. Completing the challenge updates the daily-activity progress and
 adds a completion entry to learning history for the active app session.
 
+## Learning streak and achievements
+
+Wordiva tracks consistent learning with a daily streak and a badge collection. A
+day counts as active when the learner marks the daily word as learned, saves a
+word, completes a quiz, or finishes the daily learning challenge. The current
+streak counts consecutive active days ending today or yesterday, so a learner
+has until the end of the next day to keep the streak alive; the best streak and
+total active days are also recorded. Progress is stored locally per account with
+`shared_preferences`, so streaks and badges survive app restarts.
+
+Nine achievement badges recognize milestones such as the first learned word,
+saving five words, completing quizzes and daily challenges, earning a perfect
+score, and reaching 3-, 7-, and 14-day streaks. Each badge shows its progress
+toward the goal, its unlock date, and a locked or unlocked state. Unlocking a
+badge shows an in-app confirmation. Both the Home dashboard and Profile open the
+dedicated **Streak & achievements** screen, which includes a seven-day activity
+strip and filters for **All**, **Unlocked**, and **In progress** badges. The
+streak logic and persistence live in
+`Source-Code/lib/services/learning_progress.dart`, and the screen is in
+`Source-Code/lib/screens/streak_achievements_screen.dart`.
+
 ## Bottom navigation
 
 Signed-in users navigate through four persistent sections:
 
 | Section | Purpose |
 |---|---|
-| **Home** | Daily word, learning progress, and category overview |
+| **Home** | Daily word, learning progress, streak summary, and category overview |
 | **Explorer** | Searchable vocabulary category browser |
 | **Saved** | Searchable bookmarks and the daily word when marked learned |
-| **Profile** | User details, learning streak, and sign-out action |
+| **Profile** | User details, streak and achievements, learning history, and sign-out action |
 
 The navigation is implemented with an `IndexedStack` and Material 3
 `NavigationBar` in `Source-Code/lib/screens/home_screen.dart`.

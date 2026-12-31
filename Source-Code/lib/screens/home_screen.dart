@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_repository.dart';
+import '../services/learning_progress.dart';
 import '../theme/app_theme.dart';
 import '../widgets/wordiva_logo.dart';
 import 'vocabulary_search_screen.dart';
 import 'word_details_screen.dart';
 import 'history_screen.dart';
 import 'daily_challenge_screen.dart';
+import 'streak_achievements_screen.dart';
 
 class WordivaHomeScreen extends StatefulWidget {
   const WordivaHomeScreen({
@@ -123,6 +127,45 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   bool _dailyChallengeCompleted = false;
   final Set<String> _studiedWords = {};
   final List<LearningActivity> _completedActivities = [];
+  LearningProgress _learningProgress = const LearningProgress();
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadLearningProgress());
+  }
+
+  Future<void> _loadLearningProgress() async {
+    final stored = await LearningProgressStorage.load(widget.user.id);
+    if (mounted) setState(() => _learningProgress = stored);
+  }
+
+  void _recordLearning(Iterable<LearningEvent> events) {
+    final update = _learningProgress.record(events);
+    setState(() => _learningProgress = update.progress);
+    unawaited(
+      LearningProgressStorage.save(widget.user.id, update.progress),
+    );
+    if (update.newlyUnlocked.isNotEmpty && mounted) {
+      final badge = update.newlyUnlocked.first;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          key: const ValueKey('badge-unlocked-snackbar'),
+          content: Text('Badge unlocked: ${badge.title}'),
+        ),
+      );
+    }
+  }
+
+  void _openStreakAchievements() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => StreakAndAchievementsScreen(
+          progress: _learningProgress,
+        ),
+      ),
+    );
+  }
 
   int get _wordsLearned => _dailyWordLearned ? 1 : 0;
   int get _quizAccuracy =>
@@ -147,6 +190,10 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
         ),
       );
     });
+    _recordLearning([
+      LearningEvent.challengeCompleted,
+      if (score == total) LearningEvent.perfectScore,
+    ]);
   }
 
   void _recordQuizCompletion(int correct, int total) {
@@ -162,6 +209,10 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
         ),
       );
     });
+    _recordLearning([
+      LearningEvent.quizCompleted,
+      if (correct == total) LearningEvent.perfectScore,
+    ]);
   }
 
   _DailyVocabulary get _todayWord {
@@ -221,6 +272,9 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
         _studiedWords.remove(_todayWord.word);
       }
     });
+    if (_dailyWordLearned) {
+      _recordLearning(const [LearningEvent.wordLearned]);
+    }
   }
 
   void _toggleBookmark(VocabularyWord word) {
@@ -231,6 +285,9 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
         _bookmarkedWords[word.word] = word;
       }
     });
+    if (_bookmarkedWords.containsKey(word.word)) {
+      _recordLearning(const [LearningEvent.bookmarkAdded]);
+    }
   }
 
   @override
@@ -350,6 +407,33 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                             _dailyChallengeCompleted
                                 ? 'Completed today · Practice again'
                                 : 'Learn 3 new words and answer 3 questions',
+                          ),
+                          trailing: const Icon(Icons.arrow_forward_rounded),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Card(
+                        key: const ValueKey('home-streak-achievements-card'),
+                        child: ListTile(
+                          onTap: _openStreakAchievements,
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: colors.secondaryContainer,
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                            ),
+                            child: Icon(
+                              Icons.local_fire_department_rounded,
+                              color: colors.onSecondaryContainer,
+                            ),
+                          ),
+                          title: Text(
+                            '${_learningProgress.currentStreak()} day learning streak',
+                            key: const ValueKey('home-streak-count'),
+                          ),
+                          subtitle: Text(
+                            '${_learningProgress.unlockedBadgeCount} of ${kLearningBadges.length} badges earned · Best ${_learningProgress.bestStreak} days',
                           ),
                           trailing: const Icon(Icons.arrow_forward_rounded),
                         ),
@@ -751,9 +835,14 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
           const SizedBox(height: AppSpacing.md),
           Card(
             child: ListTile(
+              key: const ValueKey('open-streak-achievements'),
               leading: const Icon(Icons.local_fire_department_rounded),
-              title: const Text('Learning streak'),
-              trailing: Text(_dailyWordLearned ? '1 day' : '0 days'),
+              title: const Text('Streak & achievements'),
+              subtitle: Text(
+                '${_learningProgress.currentStreak()} day streak · ${_learningProgress.unlockedBadgeCount} badges earned',
+              ),
+              trailing: const Icon(Icons.arrow_forward_rounded),
+              onTap: _openStreakAchievements,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
