@@ -6,6 +6,7 @@ import '../widgets/wordiva_logo.dart';
 import 'vocabulary_search_screen.dart';
 import 'word_details_screen.dart';
 import 'history_screen.dart';
+import 'daily_challenge_screen.dart';
 
 class WordivaHomeScreen extends StatefulWidget {
   const WordivaHomeScreen({
@@ -119,6 +120,7 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
   int _completedQuizzes = 0;
   int _quizCorrect = 0;
   int _quizAttempted = 0;
+  bool _dailyChallengeCompleted = false;
   final Set<String> _studiedWords = {};
   final List<LearningActivity> _completedActivities = [];
 
@@ -130,7 +132,21 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
     if (_dailyWordLearned) completed++;
     if (_completedQuizzes > 0) completed++;
     if (_bookmarkedWords.isNotEmpty) completed++;
+    if (_dailyChallengeCompleted) completed++;
     return completed;
+  }
+
+  void _recordDailyChallengeCompletion(int score, int total) {
+    setState(() {
+      _dailyChallengeCompleted = true;
+      _completedActivities.insert(
+        0,
+        LearningActivity(
+          title: 'Daily learning challenge',
+          detail: '$score out of $total correct',
+        ),
+      );
+    });
   }
 
   void _recordQuizCompletion(int correct, int total) {
@@ -303,6 +319,42 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                         onToggleLearned: _toggleDailyWord,
                       ),
                       const SizedBox(height: AppSpacing.xl),
+                      Card(
+                        key: const ValueKey('daily-learning-challenge-card'),
+                        child: ListTile(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => DailyChallengeScreen(
+                                  onComplete: _recordDailyChallengeCompletion,
+                                ),
+                              ),
+                            );
+                          },
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: colors.tertiaryContainer,
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                            ),
+                            child: Icon(
+                              _dailyChallengeCompleted
+                                  ? Icons.check_circle_rounded
+                                  : Icons.rocket_launch_rounded,
+                              color: colors.onTertiaryContainer,
+                            ),
+                          ),
+                          title: const Text('Daily learning challenge'),
+                          subtitle: Text(
+                            _dailyChallengeCompleted
+                                ? 'Completed today · Practice again'
+                                : 'Learn 3 new words and answer 3 questions',
+                          ),
+                          trailing: const Icon(Icons.arrow_forward_rounded),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
                       _SectionHeading(
                         eyebrow: 'YOUR LEARNING JOURNEY',
                         title: 'Your progress',
@@ -404,6 +456,11 @@ class _WordivaHomeScreenState extends State<WordivaHomeScreen> {
                                 key: const ValueKey('activity-save-word'),
                                 label: 'Save a vocabulary word',
                                 completed: _bookmarkedWords.isNotEmpty,
+                              ),
+                              _ActivityRow(
+                                key: const ValueKey('activity-daily-challenge'),
+                                label: 'Complete the daily challenge',
+                                completed: _dailyChallengeCompleted,
                               ),
                             ],
                           ),

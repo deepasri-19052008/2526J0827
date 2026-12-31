@@ -7,6 +7,7 @@ import 'package:wordiva_app/app.dart';
 import 'package:wordiva_app/screens/login_screen.dart';
 import 'package:wordiva_app/screens/registration_screen.dart';
 import 'package:wordiva_app/screens/vocabulary_search_screen.dart';
+import 'package:wordiva_app/screens/daily_challenge_screen.dart';
 import 'package:wordiva_app/services/auth_repository.dart';
 
 void main() {
@@ -69,6 +70,10 @@ void main() {
       expect(find.text('Daily activities'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('daily-learning-activities')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('daily-learning-challenge-card')),
         findsOneWidget,
       );
 
@@ -342,6 +347,34 @@ void main() {
       find.byKey(const ValueKey('fill-blanks-restart')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('daily learning challenge validates practice answers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: DailyChallengeScreen()),
+    );
+
+    expect(
+      find.byKey(const ValueKey('daily-challenge-screen')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('challenge-word-adaptable')),
+      findsOneWidget,
+    );
+    final answer = find.byKey(
+      const ValueKey('daily-challenge-option-1'),
+    );
+    await tester.ensureVisible(answer);
+    await tester.tap(answer);
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('daily-challenge-feedback')),
+      findsOneWidget,
+    );
+    expect(find.text('Correct!'), findsOneWidget);
   });
 
   testWidgets('synonym and antonym activity matches related words', (

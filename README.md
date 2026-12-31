@@ -149,6 +149,14 @@ meaning, and an example sentence. Learners can mark the word as learned, which
 updates progress and adds it to the Saved section. The daily word logic and UI
 live in `Source-Code/lib/screens/home_screen.dart`.
 
+## Daily learning challenge
+
+The Home dashboard includes a daily learning challenge with three new vocabulary
+words and three practice questions. Learners review the word meanings, answer
+each question with immediate feedback, see their final score, and can restart
+the challenge. Completing the challenge updates the daily-activity progress and
+adds a completion entry to learning history for the active app session.
+
 ## Bottom navigation
 
 Signed-in users navigate through four persistent sections:
