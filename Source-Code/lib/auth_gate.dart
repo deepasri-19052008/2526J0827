@@ -65,13 +65,22 @@ class _AuthGateState extends State<AuthGate> {
   void _listenForAuthChanges() {
     _subscription = widget.authRepository.authStateChanges.listen(
       (user) {
-        print('DIAG gate received user=${user?.email}');
         if (!mounted) return;
+        final wasSignedIn = _user != null;
         setState(() {
           _user = user;
           _isLoading = false;
           _streamError = null;
         });
+        if (user != null && !wasSignedIn) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            Navigator.of(
+              context,
+              rootNavigator: true,
+            ).popUntil((route) => route.isFirst);
+          });
+        }
       },
       onError: (Object error) {
         if (!mounted) return;

@@ -51,8 +51,7 @@ class _WordivaAppState extends State<WordivaApp> {
           'dark' => ThemeMode.dark,
           _ => ThemeMode.system,
         };
-        _notificationsEnabled =
-            preferences.getBool(_notificationsKey) ?? true;
+        _notificationsEnabled = preferences.getBool(_notificationsKey) ?? true;
         _soundEnabled = preferences.getBool(_soundKey) ?? true;
         _soundVolume = preferences.getDouble(_soundVolumeKey) ?? 1;
       });
@@ -67,7 +66,9 @@ class _WordivaAppState extends State<WordivaApp> {
     try {
       final preferences = await SharedPreferences.getInstance();
       if (!await save(preferences)) {
-        _showSettingsError('Could not save preference: storage declined the update.');
+        _showSettingsError(
+          'Could not save preference: storage declined the update.',
+        );
         return;
       }
       if (mounted) setState(() => _settingsError = null);
@@ -79,22 +80,17 @@ class _WordivaAppState extends State<WordivaApp> {
   void _showSettingsError(String message) {
     if (!mounted) return;
     setState(() => _settingsError = message);
-    _messengerKey.currentState?.showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    _messengerKey.currentState?.showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _setThemeMode(ThemeMode mode) {
     unawaited(
       _savePreference(
-        (preferences) => preferences.setString(
-          _themeModeKey,
-          switch (mode) {
-            ThemeMode.light => 'light',
-            ThemeMode.dark => 'dark',
-            ThemeMode.system => 'system',
-          },
-        ),
+        (preferences) => preferences.setString(_themeModeKey, switch (mode) {
+          ThemeMode.light => 'light',
+          ThemeMode.dark => 'dark',
+          ThemeMode.system => 'system',
+        }),
       ),
     );
     setState(() => _themeMode = mode);
@@ -103,8 +99,7 @@ class _WordivaAppState extends State<WordivaApp> {
   void _setNotificationsEnabled(bool enabled) {
     unawaited(
       _savePreference(
-        (preferences) =>
-            preferences.setBool(_notificationsKey, enabled),
+        (preferences) => preferences.setBool(_notificationsKey, enabled),
       ),
     );
     setState(() => _notificationsEnabled = enabled);
@@ -112,9 +107,7 @@ class _WordivaAppState extends State<WordivaApp> {
 
   void _setSoundEnabled(bool enabled) {
     unawaited(
-      _savePreference(
-        (preferences) => preferences.setBool(_soundKey, enabled),
-      ),
+      _savePreference((preferences) => preferences.setBool(_soundKey, enabled)),
     );
     setState(() => _soundEnabled = enabled);
   }
@@ -122,8 +115,7 @@ class _WordivaAppState extends State<WordivaApp> {
   void _setSoundVolume(double volume) {
     unawaited(
       _savePreference(
-        (preferences) =>
-            preferences.setDouble(_soundVolumeKey, volume),
+        (preferences) => preferences.setDouble(_soundVolumeKey, volume),
       ),
     );
     setState(() => _soundVolume = volume);

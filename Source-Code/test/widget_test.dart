@@ -253,7 +253,12 @@ void main() {
       find.byKey(const ValueKey('dashboard-greeting')),
       findsOneWidget,
     );
-    expect(find.textContaining('Guest'), findsWidgets);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('dashboard-greeting')))
+          .data,
+      contains('Guest'),
+    );
     expect(find.text('Word of the day'), findsOneWidget);
 
     final learnIt = find.text('Learn it');
@@ -274,7 +279,12 @@ void main() {
     final authRepository = LocalAuthRepository();
     await tester.pumpWidget(WordivaApp(authRepository: authRepository));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Guest'), findsWidgets);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('dashboard-greeting')))
+          .data,
+      contains('Guest'),
+    );
 
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pumpAndSettle();
@@ -302,19 +312,11 @@ void main() {
     await tester.ensureVisible(createAccount);
     await tester.tap(createAccount);
     await tester.pumpAndSettle();
-    debugPrint('DIAG prefs: ${(await SharedPreferences.getInstance()).getKeys()}');
-    debugPrint('DIAG exceptions: ${tester.takeException()}');
-    debugPrint('DIAG snackbars: ${find.byType(SnackBar).evaluate().length}');
-    for (final element in find.byType(Text).evaluate()) {
-      final text = (element.widget as Text).data ?? '';
-      debugPrint('DIAG text: $text');
-    }
     expect(
-      find.descendant(
-        of: find.byKey(const ValueKey('dashboard-greeting')),
-        matching: find.textContaining('Alex'),
-      ),
-      findsOneWidget,
+      tester
+          .widget<Text>(find.byKey(const ValueKey('dashboard-greeting')))
+          .data,
+      contains('Alex'),
     );
 
     await tester.tap(find.byTooltip('Sign out'));
@@ -337,12 +339,22 @@ void main() {
     );
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Alex'), findsWidgets);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('dashboard-greeting')))
+          .data,
+      contains('Alex'),
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(WordivaApp(authRepository: LocalAuthRepository()));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Alex'), findsWidgets);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('dashboard-greeting')))
+          .data,
+      contains('Alex'),
+    );
     await tester.tap(find.byKey(const ValueKey('nav-profile')));
     await tester.pumpAndSettle();
     expect(
@@ -351,12 +363,26 @@ void main() {
     );
     expect(find.text('alex@example.com'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Sign out'));
+    await tester.drag(
+      find.byKey(const ValueKey('profile-content')),
+      const Offset(0, -700),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('continue-as-guest')));
+    final profileSignOut = find.text('Sign out');
+    await tester.ensureVisible(profileSignOut);
+    await tester.tap(profileSignOut);
+    await tester.pumpAndSettle();
+    final guestButton = find.byKey(const ValueKey('continue-as-guest'));
+    await tester.ensureVisible(guestButton);
+    await tester.tap(guestButton);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('dashboard-greeting')), findsOneWidget);
-    expect(find.textContaining('Guest'), findsWidgets);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey('dashboard-greeting')))
+          .data,
+      contains('Guest'),
+    );
   });
 
   testWidgets(

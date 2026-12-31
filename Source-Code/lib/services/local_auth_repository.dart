@@ -26,9 +26,7 @@ class LocalAuthRepository implements AuthRepository {
     if (currentId == null || currentId == 'guest') {
       yield _guest;
     } else {
-      final accounts = _decodeAccounts(
-        preferences.getString(_accountsKey),
-      );
+      final accounts = _decodeAccounts(preferences.getString(_accountsKey));
       final account = accounts[currentId];
       if (account == null ||
           !account.containsKey('email') ||
@@ -46,10 +44,7 @@ class LocalAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> signIn({
-    required String email,
-    required String password,
-  }) async {
+  Future<void> signIn({required String email, required String password}) async {
     final trimmedEmail = email.trim().toLowerCase();
     if (trimmedEmail == AuthRepository.guestEmail) {
       await _setCurrentUser('guest');
@@ -59,20 +54,17 @@ class LocalAuthRepository implements AuthRepository {
 
     final preferences = await SharedPreferences.getInstance();
     final accounts = _decodeAccounts(preferences.getString(_accountsKey));
-    final accountId = accounts.keys.cast<String?>().firstWhere(
-      (id) {
-        final account = id == null ? null : accounts[id];
-        if (account == null ||
-            !account.containsKey('email') ||
-            !account.containsKey('passwordHash')) {
-          return false;
-        }
-        return account['email']!.toLowerCase() == trimmedEmail &&
-            account['passwordHash'] ==
-                _hashPassword(password, account['salt'] ?? '');
-      },
-      orElse: () => null,
-    );
+    final accountId = accounts.keys.cast<String?>().firstWhere((id) {
+      final account = id == null ? null : accounts[id];
+      if (account == null ||
+          !account.containsKey('email') ||
+          !account.containsKey('passwordHash')) {
+        return false;
+      }
+      return account['email']!.toLowerCase() == trimmedEmail &&
+          account['passwordHash'] ==
+              _hashPassword(password, account['salt'] ?? '');
+    }, orElse: () => null);
     if (accountId == null) {
       throw const AuthFailure('The email or password is incorrect.');
     }
